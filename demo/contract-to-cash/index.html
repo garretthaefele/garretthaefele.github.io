@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contract-to-Cash Dashboard</title>
+<meta name="claude:search" content="A billing and receivables dashboard for a fictional ad marketplace: revenue by advertiser sorted largest to smallest, AR aging now and by month, DSO trend, revenue by segment, monthly billings with minimum-commitment true-ups, and payment terms against actual days to pay. It drafts collection emails for past-due invoices in several tones and runs a contract agent that pulls billing terms from order forms for approval. Also called an AR dashboard, collections workbench or order-to-cash report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* VOICE work: a finance team's close-week receivables desk, dense and exact
+   IDEA the AR aging schedule a controller prints for the collections meeting, made live
+   PICTURE aging bar across the full width, DSO trend and monthly billings beside it, then every advertiser as a sortable bar row
+   COLOUR ice ground, deep ink, blue for billed/current, a red ramp for past due, hot pink for the one number that matters
+   TYPE Space Grotesk for figures and headings, Inter for text
+   LAYOUT laptop: finding + figures across the top, aging full width, two charts side by side, table below; phone: stacked in that order */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0b3040);--ink:light-dark(#06222e,#e4f3f8);--mute:light-dark(#4b6470,#93b3c0);--rule:light-dark(#c7dde5,#1c4a5c);--hot:light-dark(#d4125f,#ff4f93);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00a383,#00a888);--s4:light-dark(#d99400,#d28e05);--p1:light-dark(#f2a7a7,#f19a9a);--p2:light-dark(#ec4647,#eb6263);--p3:light-dark(#b8282a,#c94040);--p4:light-dark(#7a1415,#8f2526);--ok:light-dark(#007a14,#3fcf5a);--warn:light-dark(#9a5b00,#f2b13a);--bad:light-dark(#b8282a,#ff7676)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.muted{color:var(--mute)}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:8px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.head h1{font-size:clamp(28px,3.6vw,44px);line-height:1.05;margin:4px 0 8px;text-wrap:balance;max-width:30ch}
+.co{font-weight:600;font-size:14px}
+.asof{text-align:right;font-size:13px}
+.asof b{display:block;font:600 18px/1.2 "Space Grotesk",sans-serif}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:0;margin-top:18px;border-top:1px solid var(--rule)}
+.kpi{padding:12px 14px 4px 0}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi b{display:block;font:600 clamp(24px,2.6vw,32px)/1.15 "Space Grotesk",sans-serif;white-space:nowrap}
+.kpi small{font-size:13px;color:var(--mute);white-space:nowrap}
+.kpi.hot b{color:var(--hot)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:16px;border-bottom:1px solid var(--rule)}
+.tabs a{padding:10px 14px;min-height:44px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--hot)}
+.tabs a .ct{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--hot);color:#fff;font-size:12px;text-align:center}
+.sample{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+<header class="band top"><div class="wrap">
+  <a href="../../contract-to-cash.html" style="font-size:13px;text-decoration:none">← Back to the case study</a>
+  <div class="head">
+    <div>
+      <div class="co" id="co">Kindling Marketplace, Inc. · Accounts receivable</div>
+      <h1 id="finding">Loading receivables…</h1>
+    </div>
+    <div class="asof">As of<b id="asof">—</b></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <p class="sample">Sample data: Kindling Marketplace, its 41 advertisers, contacts and every figure are fictional, generated for this demo.</p>
+  <nav class="tabs" id="tabs">
+    <a href="#overview" data-v="overview">Overview</a>
+    <a href="#collections" data-v="collections">Collections <span class="ct" id="ctPd"></span></a>
+    <a href="#contracts" data-v="contracts">Contract agent <span class="ct" id="ctIn"></span></a>
+    <a href="#controls" data-v="controls">Controls</a>
+  </nav>
+</div></header>
+
+<style>
+.view{display:none}.view.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel h2{font-size:20px;margin:0 0 2px;line-height:1.2}
+.panel .sub{font-size:13px;color:var(--mute);margin:0 0 12px}
+.aging{display:flex;height:44px;border-radius:6px;overflow:hidden;gap:2px;background:var(--panel)}
+.aging div{height:100%;position:relative;cursor:default}
+.alegend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:600px){.alegend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.alegend div{border-top:4px solid;padding-top:6px;font-size:13px}
+.alegend b{display:block;font:600 18px "Space Grotesk",sans-serif}
+.fig{position:relative;height:220px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:12px Inter,sans-serif;fill:var(--mute)}
+.fig .lbl{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.key{display:flex;gap:14px;font-size:13px;color:var(--mute);margin:0 0 8px;flex-wrap:wrap}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tterms{display:grid;gap:10px}
+.trow{display:grid;grid-template-columns:8.5rem minmax(0,1fr) 7.5rem;gap:12px;align-items:center;font-size:14px}
+.trow b{font-weight:600}
+.track{position:relative;height:26px;background:color-mix(in srgb,var(--rule) 45%,transparent);border-radius:13px}
+.track .tm{position:absolute;top:3px;bottom:3px;width:3px;background:var(--ink);border-radius:2px}
+.track .span{position:absolute;top:11px;height:4px;border-radius:2px}
+.track .dot{position:absolute;top:5px;width:16px;height:16px;border-radius:50%;margin-left:-8px;border:2px solid var(--panel)}
+.taxis{display:grid;grid-template-columns:8.5rem minmax(0,1fr) 7.5rem;gap:12px;font-size:12px;color:var(--mute)}
+.taxis div{position:relative;height:16px}
+.taxis div span{position:absolute;transform:translateX(-50%)}
+.late{color:var(--bad);font-weight:600}.early{color:var(--ok);font-weight:600}
+@media(max-width:600px){.trow,.taxis{grid-template-columns:5.5rem minmax(0,1fr) 6rem}}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;z-index:50;display:none;max-width:260px;line-height:1.35}
+</style>
+<main class="band" style="padding-top:8px"><div class="wrap">
+
+<section class="view" id="v-overview">
+  <div class="panel">
+    <h2 id="agingTitle">AR aging</h2>
+    <p class="sub">Open receivables by days past due. Hover a segment for detail.</p>
+    <div class="aging" id="agingBar"></div>
+    <div class="alegend" id="agingLegend"></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h2 id="dsoTitle">DSO</h2>
+      <p class="sub">Days sales outstanding, measured on the 7th of each month after the billing run: open AR ÷ last 3 months billed × days.</p>
+      <div class="fig" id="dsoFig"><svg></svg></div>
+    </div>
+    <div class="panel">
+      <h2 id="agTrendTitle">AR aging by month</h2>
+      <div class="key" id="agKey"></div>
+      <div class="fig" id="agFig"><svg></svg></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h2 id="billTitle">Monthly billings</h2>
+      <div class="key"><span><i style="background:var(--s1)"></i>Usage</span><span><i style="background:var(--s2)"></i>Minimum true-up</span></div>
+      <div class="fig" id="billFig"><svg></svg></div>
+    </div>
+    <div class="panel">
+      <h2 id="segTitle">Revenue by segment</h2>
+      <div class="key"><span><i style="background:var(--s1)"></i>Enterprise</span><span><i style="background:var(--s3)"></i>Mid-Market</span><span><i style="background:var(--s4)"></i>SMB</span></div>
+      <div class="fig" id="segFig"><svg></svg></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:16px" id="termsPanel">
+    <h2 id="termsTitle">Payment terms vs. how fast advertisers pay</h2>
+    <p class="sub">Average days from invoice to payment against the terms in each contract, last 12 months. The line is the terms; the dot is actual.</p>
+    <div class="tterms" id="termsViz"></div>
+    <div class="scroll" style="margin-top:14px"><table id="termsT"></table></div>
+  </div>
+
+<style>
+.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.tbar input,.tbar select{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px}
+.tbar input{flex:1 1 200px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:0 12px;height:40px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:600;font-size:13px;color:var(--mute);text-align:right;padding:8px 6px;border-bottom:1px solid var(--rule);white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+th.l,td.l{text-align:left}
+th button{border:0;background:none;padding:0;font:inherit;color:inherit}
+th[aria-sort] button{color:var(--ink)}
+td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:color-mix(in srgb,var(--s1) 8%,transparent)}
+td.name{white-space:normal;min-width:10.5em}
+td.name small{display:block;color:var(--mute);font-size:12px}
+.bar{display:flex;height:14px;width:clamp(60px,8vw,120px);gap:1px}
+.bar i{display:block;height:100%}
+.bar i:first-child{border-radius:3px 0 0 3px}.bar i:last-child{border-radius:0 3px 3px 0}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+.chip.bad{color:var(--bad)}.chip.warn{color:var(--warn)}.chip.ok{color:var(--ok)}.chip.mute{color:var(--mute)}
+.pd{color:var(--bad);font-weight:600}
+</style>
+  <div class="panel" style="margin-top:16px" id="advPanel">
+    <h2>Advertisers</h2>
+    <p class="sub">Last 12 months. Click a column to sort, a row for invoices and contract terms.</p>
+    <div class="tbar">
+      <input id="q" type="search" placeholder="Search advertisers" aria-label="Search advertisers">
+      <select id="segF" aria-label="Segment"><option value="">All segments</option><option>Enterprise</option><option>Mid-Market</option><option>SMB</option></select>
+      <span class="seg" role="group" aria-label="Bar shows"><button id="bmRev" aria-pressed="true">Revenue</button><button id="bmAr" aria-pressed="false">AR aging</button></span>
+    </div>
+    <div class="key" id="barKey"></div>
+    <div class="scroll"><table id="advT"><thead></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<style>
+.coll{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+@media(max-width:860px){.coll{grid-template-columns:minmax(0,1fr)}}
+.ilist{max-height:640px;overflow:auto;margin:0 -18px;padding:0 18px}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 10px;border:1px solid transparent;border-bottom-color:var(--rule);width:100%;text-align:left;background:none;border-radius:6px}
+.irow[aria-pressed=true]{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 7%,transparent)}
+.irow b{font-weight:600}
+.irow .amt{font:600 16px "Space Grotesk",sans-serif;text-align:right}
+.irow small{color:var(--mute);font-size:13px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px 16px;margin:4px 0 14px}
+.facts span{display:block;font-size:12px;color:var(--mute)}
+.facts b{font:600 16px "Space Grotesk",sans-serif;white-space:nowrap}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pills button{border:1px solid var(--rule);background:var(--bg);border-radius:20px;padding:0 14px;height:38px;font-size:14px}
+.pills button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.btn{height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);font-weight:600;font-size:14px}
+.btn.pri{background:var(--hot);border-color:var(--hot);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.subj{width:100%;height:42px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px;margin-bottom:8px}
+textarea{width:100%;min-height:300px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:12px;font-size:15px;line-height:1.55;resize:vertical}
+.note{font-size:13px;color:var(--mute)}
+a{color:var(--s1)}
+</style>
+<section class="view" id="v-collections">
+  <div class="coll">
+    <div class="panel">
+      <h2>Past-due invoices</h2>
+      <p class="sub" id="pdSub"></p>
+      <div class="ilist" id="ilist"></div>
+    </div>
+    <div class="panel">
+      <h2 id="cmpTitle">Collection email</h2>
+      <p class="sub">Pick a tone, then generate. Each click writes a fresh variant from the invoice facts. Nothing is sent from this page.</p>
+      <div class="facts" id="facts"></div>
+      <div class="pills" id="pills" role="group" aria-label="Tone"></div>
+      <div class="actions" style="margin:0 0 12px">
+        <button class="btn pri" id="gen">Write with Claude</button>
+        <button class="btn" id="vary">New variant</button>
+        <span class="note" id="genNote"></span>
+      </div>
+      <input class="subj" id="subj" aria-label="Subject">
+      <textarea id="body" aria-label="Email body"></textarea>
+      <div class="actions">
+        <button class="btn" id="copy">Copy email</button>
+        <a class="btn" id="mail" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Open in mail app</a>
+        <span class="note" id="toLine"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ag{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+.ag .inp{grid-column:1/-1}
+#inbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:8px}
+#inbox .inb{margin:0}
+@media(max-width:860px){.ag{grid-template-columns:minmax(0,1fr)}}
+.doc{white-space:pre-wrap;font-size:13px;line-height:1.55;max-height:560px;overflow:auto;background:var(--bg);border-radius:8px;padding:12px;border:1px solid var(--rule)}
+.doc mark{background:color-mix(in srgb,var(--s2) 35%,transparent);color:inherit;border-radius:2px}
+.inb{display:block;width:100%;text-align:left;border:1px solid var(--rule);background:var(--bg);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.inb[aria-pressed=true]{border-color:var(--hot)}
+.inb b{display:block;font-size:14px}
+.ftab td{white-space:normal;text-align:left;vertical-align:top;font-size:13px}
+.ftab{table-layout:fixed;min-width:520px}
+.ftab th:nth-child(1){width:24%}.ftab th:nth-child(2){width:28%}
+.ftab td.v{font-weight:600;overflow-wrap:anywhere}
+.ftab q{color:var(--mute)}
+.ftab tr{cursor:default}
+.iss{color:var(--bad);font-weight:600;display:block}
+.prev{margin-top:12px;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--ok) 10%,transparent);font-size:14px}
+</style>
+<section class="view" id="v-contracts">
+  <div class="ag">
+    <div class="panel inp">
+      <h2>Inbox</h2>
+      <p class="sub">New order forms waiting to be loaded into billing.</p>
+      <div id="inbox"></div>
+      <p class="note">The agent reads the order form, pulls each billing term with the exact sentence it came from, then deterministic checks decide whether it can be approved. Nothing reaches billing without a person clicking Approve.</p>
+    </div>
+    <div class="panel"><h2 id="docTitle">Order form</h2><p class="sub">Source text. Quoted evidence is highlighted after extraction.</p><div class="doc" id="doc"></div></div>
+    <div class="panel res">
+      <h2>Extracted terms</h2>
+      <div class="actions" style="margin:4px 0 12px">
+        <button class="btn pri" id="ext">Extract with Claude</button>
+        <button class="btn" id="extOff">Show offline extraction</button>
+        <span class="note" id="extNote"></span>
+      </div>
+      <div class="scroll"><table class="ftab"><thead><tr><th class="l">Term</th><th class="l">Value</th><th class="l">Source quote · check</th></tr></thead><tbody id="ftab"></tbody></table></div>
+      <div class="actions"><button class="btn pri" id="approve" disabled>Approve and load to billing</button><span class="note" id="apNote"></span></div>
+      <div id="preview"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-controls">
+  <div class="grid2" style="margin-top:0">
+    <div class="panel"><h2>Billing controls</h2><p class="sub">Independent re-computation in the pipeline, run before invoices go out.</p><div class="scroll"><table id="chkT"></table></div></div>
+    <div class="panel"><h2>Exceptions</h2><p class="sub">Items held for a person.</p><div id="exc"></div>
+      <h2 style="margin-top:18px">Approvals this session</h2><div id="log" class="note">None yet.</div></div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h2>How it works</h2>
+    <p class="sub">Daily usage events → billing SQL (tiered cost per selection + monthly minimum true-up) → PDF invoices → payments applied → AR ledger, aging and DSO → this page. Order forms enter through the contract agent with a person's approval. Run it yourself: <code>python generate_data.py && python run.py</code>, then <code>python contract_agent.py</code>.</p>
+  </div>
+</section>
+
+</div></main>
+
+<style>
+.drawer{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:none;z-index:40}
+.drawer.on{display:block}
+.dpanel{position:absolute;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--panel);overflow:auto;padding:22px max(18px,3vw)}
+.dpanel h2{font-size:26px;margin:0;line-height:1.1}
+.x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:22px;border:1px solid var(--rule);background:var(--bg);font-size:20px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px 16px;margin:14px 0}
+.terms span{display:block;font-size:12px;color:var(--mute)}.terms b{font:600 16px "Space Grotesk",sans-serif}
+.mini{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:120px;margin:8px 0 4px}
+.mini div{display:flex;flex-direction:column-reverse;height:100%;justify-content:flex-start}
+.mini i{display:block;width:100%}
+.mini i:first-child{border-radius:0}.mini i:last-child{border-radius:3px 3px 0 0}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:11px;color:var(--mute);text-align:center}
+.dpanel table td,.dpanel table th{font-size:13px;padding:6px 6px}
+.dpanel tbody tr{cursor:default}
+</style>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dName"><div class="dpanel" id="dpanel"></div></div>
+<div class="tip" id="tip"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd = n => (n < 0 ? '-' : '') + '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
+const usdc = n => { const a = Math.abs(n); return (n < 0 ? '-' : '') + (a >= 1e6 ? '$' + (a / 1e6).toFixed(2) + 'M' : a >= 1e3 ? '$' + Math.round(a / 1e3) + 'K' : '$' + Math.round(a)); };
+const dfmt = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+const mon = p => { const [y, m] = p.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'short' }); };
+const BUCKETS = [['Current', 'var(--s1)'], ['1-30', 'var(--p1)'], ['31-60', 'var(--p2)'], ['61-90', 'var(--p3)'], ['90+', 'var(--p4)']];
+const AKEY = { 'Current': 'current', '1-30': 'd1_30', '31-60': 'd31_60', '61-90': 'd61_90', '90+': 'd90_plus' };
+const tip = $('#tip');
+const showTip = (e, html) => { tip.innerHTML = html; tip.style.display = 'block'; const r = tip.getBoundingClientRect(); let x = e.clientX + 14, y = e.clientY + 14; if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14; tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
+const hideTip = () => { tip.style.display = 'none'; };
+
+let D = null, sample = null;
+const S = { sort: 'ttm_revenue', dir: -1, bar: 'rev', q: '', seg: '', inv: null, tone: null, n: 0, doc: 0, ext: {}, approved: {} };
+
+/* ---------- derived ---------- */
+function statusOf(a) {
+  const inv = D.invoices.filter(i => i.account_id === a.id);
+  const asOf = D.meta.as_of;
+  if (!a.contract) return ['No contract', 'bad'];
+  if (a.d90_plus > 0) return ['90+ days late', 'bad'];
+  if (inv.some(i => i.unearned > 0.005)) return ['Unearned discount', 'warn'];
+  if (inv.some(i => i.open > 0.005 && i.paid > 0 && i.dpd > 0)) return ['Short-paid', 'bad'];
+  if (a.contract.end && a.contract.end < asOf) return ['Ended', 'mute'];
+  if (a.past_due > 0 && a.max_dpd > 30) return ['30+ days late', 'warn'];
+  if (a.true_up_months >= 3) return ['Under minimum', 'warn'];
+  if (a.past_due > 0) return ['Late', 'warn'];
+  return ['Current', 'ok'];
+}
+
+/* ---------- header ---------- */
+function header() {
+  const k = D.kpis, t = D.dso_trend, first = t[0];
+  $('#asof').textContent = dfmt(D.meta.as_of);
+  $('#finding').textContent = `${usdc(k.past_due)} of ${usdc(k.open_ar)} in receivables is past due, and DSO is up to ${Math.round(k.dso)} days`;
+  const lastP = D.meta.last_period;
+  const tiles = [
+    ['Revenue, last 12 months', usdc(k.ttm_revenue), `${D.meta.periods.length} months billed`],
+    [`${mon(lastP)} billings`, usdc(k.last_month_billings), `${D.monthly.at(-1).invoices} invoices`],
+    ['Open AR', usdc(k.open_ar), `${k.open_invoices} open invoices`],
+    ['Past due', usdc(k.past_due), `${(k.pct_past_due * 100).toFixed(1)}% of open AR`, 'hot'],
+    ['DSO', `${k.dso.toFixed(1)} days`, `${(k.dso - first.dso >= 0 ? '+' : '')}${(k.dso - first.dso).toFixed(1)} since ${mon(first.date.slice(0, 7))}`],
+    ['Minimum true-ups, 12 mo.', usdc(k.ttm_true_up), `${(k.ttm_true_up / k.ttm_revenue * 100).toFixed(1)}% of revenue`],
+  ];
+  $('#kpis').innerHTML = tiles.map(([l, v, s, c]) => `<div class="kpi ${c || ''}"><span>${esc(l)}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join('');
+  $('#ctPd').textContent = D.invoices.filter(i => i.dpd > 0 && i.open > 0.005).length;
+  $('#ctIn').textContent = D.inbox.filter(d => !S.approved[d.file]).length;
+}
+
+/* ---------- aging ---------- */
+function aging() {
+  const tot = BUCKETS.reduce((s, [b]) => s + (D.aging[b] || 0), 0);
+  const cnt = b => D.invoices.filter(i => i.bucket === b).length;
+  $('#agingTitle').textContent = `${usdc(tot - D.aging.Current)} past due across ${D.invoices.filter(i => i.dpd > 0 && i.open > 0.005).length} invoices; ${usdc(D.aging['61-90'] + D.aging['90+'])} is over 60 days`;
+  $('#agingBar').innerHTML = BUCKETS.map(([b, c]) => `<div data-b="${b}" style="width:${(D.aging[b] / tot * 100).toFixed(2)}%;background:${c}"></div>`).join('');
+  $('#agingLegend').innerHTML = BUCKETS.map(([b, c]) => `<div style="border-color:${c}">${b === 'Current' ? 'Current (not yet due)' : b + ' days'}<b>${usd(D.aging[b])}</b><span class="muted">${(D.aging[b] / tot * 100).toFixed(1)}% · ${cnt(b)} invoices</span></div>`).join('');
+  for (const el of $('#agingBar').children) {
+    const b = el.dataset.b;
+    el.onmousemove = e => showTip(e, `<b>${esc(b === 'Current' ? 'Current' : b + ' days past due')}</b><br>${usd(D.aging[b])} · ${(D.aging[b] / tot * 100).toFixed(1)}% · ${cnt(b)} invoices`);
+    el.onmouseleave = hideTip;
+  }
+}
+
+/* ---------- DSO line ---------- */
+function dsoChart() {
+  const fig = $('#dsoFig'), s = fig.querySelector('svg'), t = D.dso_trend;
+  const first = t[0], last = t.at(-1);
+  $('#dsoTitle').textContent = `DSO rose from ${first.dso.toFixed(0)} to ${last.dso.toFixed(0)} days since ${mon(first.date.slice(0, 7))}`;
+  const draw = () => {
+    const W = s.clientWidth, H = s.clientHeight, m = { l: 34, r: 46, t: 14, b: 24 };
+    if (W < 120 || H < 80) return;
+    const vals = t.map(p => p.dso), lo = Math.floor((Math.min(...vals) - 3) / 5) * 5, hi = Math.ceil((Math.max(...vals) + 3) / 5) * 5;
+    const x = i => m.l + i * (W - m.l - m.r) / (t.length - 1), y = v => m.t + (hi - v) * (H - m.t - m.b) / (hi - lo);
+    let g = '';
+    for (let v = lo; v <= hi; v += 5) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    t.forEach((p, i) => { if (W > 520 || i % 2 === 0 || i === t.length - 1) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${mon(p.date.slice(0, 7))}</text>`; });
+    const path = t.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p.dso)}`).join('');
+    g += `<path d="${path}" fill="none" stroke="var(--s1)" stroke-width="2"/>`;
+    g += t.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.dso)}" r="${i === t.length - 1 ? 5 : 3.5}" fill="${i === t.length - 1 ? 'var(--hot)' : 'var(--s1)'}" stroke="var(--panel)" stroke-width="2"/>`).join('');
+    g += `<text class="lbl" x="${x(t.length - 1) + 9}" y="${y(last.dso) + 4}">${last.dso.toFixed(1)}</text>`;
+    g += `<rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent" id="dsoHit"/>`;
+    s.innerHTML = g;
+    s.querySelector('#dsoHit').onmousemove = e => {
+      const r = s.getBoundingClientRect(), i = Math.max(0, Math.min(t.length - 1, Math.round((e.clientX - r.left - m.l) / ((W - m.l - m.r) / (t.length - 1))))), p = t[i];
+      showTip(e, `<b>${esc(dfmt(p.date))}</b><br>DSO ${p.dso.toFixed(1)} days<br>Open AR ${usdc(p.open_ar)}`);
+    };
+    s.querySelector('#dsoHit').onmouseleave = hideTip;
+  };
+  const ro = new ResizeObserver(draw); ro.observe(fig);
+}
+
+/* ---------- monthly billings ---------- */
+function billChart() {
+  const fig = $('#billFig'), s = fig.querySelector('svg'), M = D.monthly;
+  const tu = M.reduce((a, b) => a + b.true_up, 0);
+  const peak = M.reduce((a, b) => (b.usage + b.true_up > a.usage + a.true_up ? b : a));
+  $('#billTitle').textContent = `Billings peaked at ${usdc(peak.usage + peak.true_up)} in ${mon(peak.period)}; true-ups added ${usdc(tu)} over 12 months`;
+  const draw = () => {
+    const W = s.clientWidth, H = s.clientHeight, m = { l: 44, r: 6, t: 10, b: 24 };
+    if (W < 120 || H < 80) return;
+    const max = Math.ceil(Math.max(...M.map(p => p.usage + p.true_up)) / 1e6) * 1e6;
+    const bw = (W - m.l - m.r) / M.length, y = v => m.t + (max - v) * (H - m.t - m.b) / max;
+    let g = '';
+    for (let v = 0; v <= max; v += 1e6) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">$${v / 1e6}M</text>`;
+    M.forEach((p, i) => {
+      const x0 = m.l + i * bw + Math.max(2, bw * .18), w = Math.max(3, bw * .64);
+      const yu = y(p.usage), yt = y(p.usage + p.true_up);
+      g += `<rect x="${x0}" y="${yu}" width="${w}" height="${H - m.b - yu}" fill="var(--s1)" rx="2"/>`;
+      if (p.true_up > 0) g += `<rect x="${x0}" y="${yt - 2}" width="${w}" height="${Math.max(2, yu - yt)}" fill="var(--s2)" rx="2"/>`;
+      if (W > 520 || i % 2 === 0) g += `<text x="${x0 + w / 2}" y="${H - 6}" text-anchor="middle">${mon(p.period)}</text>`;
+      g += `<rect x="${m.l + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent" data-i="${i}"/>`;
+    });
+    s.innerHTML = g;
+    s.querySelectorAll('[data-i]').forEach(r => {
+      const p = M[+r.dataset.i];
+      r.onmousemove = e => showTip(e, `<b>${esc(mon(p.period))} ${p.period.slice(0, 4)} usage</b><br>Usage ${usd(p.usage)}<br>True-up ${usd(p.true_up)}<br>Total ${usd(p.usage + p.true_up)} · ${p.invoices} invoices`);
+      r.onmouseleave = hideTip;
+    });
+  };
+  const ro = new ResizeObserver(draw); ro.observe(fig);
+}
+
+/* ---------- stacked columns (shared) ---------- */
+function stackChart(fig, labels, series, tipFn) {
+  const s = fig.querySelector('svg');
+  const draw = () => {
+    const W = s.clientWidth, H = s.clientHeight, m = { l: 48, r: 6, t: 10, b: 24 };
+    if (W < 120 || H < 80) return;
+    const tot = labels.map((_, i) => series.reduce((a, x) => a + x.values[i], 0));
+    const raw = Math.max(...tot), step = raw > 4e6 ? 2e6 : raw > 1.5e6 ? 1e6 : 5e5, max = Math.ceil(raw / step) * step;
+    const bw = (W - m.l - m.r) / labels.length, y = v => m.t + (max - v) * (H - m.t - m.b) / max;
+    let g = '';
+    for (let v = 0; v <= max + 1; v += step) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${v ? '$' + (v / 1e6).toFixed(v % 1e6 ? 1 : 0) + 'M' : '$0'}</text>`;
+    labels.forEach((lab, i) => {
+      const x0 = m.l + i * bw + Math.max(2, bw * .16), w = Math.max(3, bw * .68);
+      let acc = 0;
+      series.forEach(se => {
+        const v = se.values[i]; if (v <= 0) return;
+        const y1 = y(acc + v), y0 = y(acc); acc += v;
+        g += `<rect x="${x0}" y="${y1}" width="${w}" height="${Math.max(1, y0 - y1 - 1)}" fill="${se.color}"/>`;
+      });
+      if (W > 520 || i % 2 === 0 || i === labels.length - 1) g += `<text x="${x0 + w / 2}" y="${H - 6}" text-anchor="middle">${esc(lab)}</text>`;
+      g += `<rect x="${m.l + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent" data-i="${i}"/>`;
+    });
+    s.innerHTML = g;
+    s.querySelectorAll('[data-i]').forEach(r => { const i = +r.dataset.i; r.onmousemove = e => showTip(e, tipFn(i)); r.onmouseleave = hideTip; });
+  };
+  const ro = new ResizeObserver(draw); ro.observe(fig);
+}
+function agingTrend() {
+  const t = D.dso_trend, labs = t.map(p => mon(p.date.slice(0, 7)));
+  const pd = p => p.aging['1-30'] + p.aging['31-60'] + p.aging['61-90'] + p.aging['90+'];
+  const f = t[0], l = t.at(-1);
+  $('#agTrendTitle').textContent = `Past due went from ${usdc(pd(f))} to ${usdc(pd(l))} (${(pd(l) / l.open_ar * 100).toFixed(0)}% of AR) since ${mon(f.date.slice(0, 7))}`;
+  $('#agKey').innerHTML = BUCKETS.map(([b, c]) => `<span><i style="background:${c}"></i>${b === 'Current' ? 'Current' : b + ' days'}</span>`).join('');
+  stackChart($('#agFig'), labs, BUCKETS.map(([b, c]) => ({ name: b, color: c, values: t.map(p => p.aging[b]) })),
+    i => `<b>${esc(dfmt(t[i].date))}</b><br>` + BUCKETS.map(([b]) => `${b === 'Current' ? 'Current' : b + ' days'}: ${usd(t[i].aging[b])}`).join('<br>') + `<br><b>Past due ${usd(pd(t[i]))}</b> · DSO ${t[i].dso.toFixed(1)}`);
+}
+function segChart() {
+  const M = D.monthly, SEG = [['Enterprise', 'var(--s1)'], ['Mid-Market', 'var(--s3)'], ['SMB', 'var(--s4)']];
+  const ent = M.reduce((a, p) => a + p.by_segment.Enterprise, 0), all = M.reduce((a, p) => a + p.usage + p.true_up, 0);
+  $('#segTitle').textContent = `Enterprise is ${(ent / all * 100).toFixed(0)}% of revenue; 8 advertisers drive the curve`;
+  stackChart($('#segFig'), M.map(p => mon(p.period)), SEG.map(([k, c]) => ({ name: k, color: c, values: M.map(p => p.by_segment[k]) })),
+    i => `<b>${esc(mon(M[i].period))} ${M[i].period.slice(0, 4)}</b><br>` + SEG.map(([k]) => `${k}: ${usd(M[i].by_segment[k])}`).join('<br>') + `<br><b>Total ${usd(M[i].usage + M[i].true_up)}</b>`);
+}
+function termsView() {
+  const T = D.terms_summary, maxd = 90;
+  const late = T.filter(t => !t.terms.includes('/')).reduce((a, t) => a + t.days_beyond_terms * t.invoices, 0) / T.filter(t => !t.terms.includes('/')).reduce((a, t) => a + t.invoices, 0);
+  const disc = T.find(t => t.terms.includes('/'));
+  $('#termsTitle').textContent = `Net-terms advertisers pay ${late.toFixed(0)} days late on average; discount accounts pay in ${disc ? disc.avg_days_to_pay.toFixed(0) : '–'}`;
+  const pct = d => Math.min(100, d / maxd * 100);
+  $('#termsViz').innerHTML = T.map(t => {
+    const lateC = t.days_beyond_terms > 0 ? 'var(--bad)' : 'var(--ok)';
+    const a = Math.min(t.days, t.avg_days_to_pay), b = Math.max(t.days, t.avg_days_to_pay);
+    return `<div class="trow" data-t="${esc(t.terms)}"><b>${esc(t.terms)}</b><div class="track">
+      <div class="span" style="left:${pct(a)}%;width:${pct(b) - pct(a)}%;background:${lateC}"></div>
+      <div class="tm" style="left:${pct(t.days)}%"></div>
+      <div class="dot" style="left:${pct(t.avg_days_to_pay)}%;background:${lateC}"></div></div>
+      <span class="${t.days_beyond_terms > 0 ? 'late' : 'early'}">${t.avg_days_to_pay.toFixed(0)} days (${t.days_beyond_terms > 0 ? '+' : ''}${t.days_beyond_terms.toFixed(0)})</span></div>`;
+  }).join('') + `<div class="taxis"><span></span><div>${[0, 15, 30, 45, 60, 75, 90].map(d => `<span style="left:${pct(d)}%">${d}</span>`).join('')}</div><span>days</span></div>`;
+  $('#termsViz').querySelectorAll('.trow').forEach(r => { const t = T.find(x => x.terms === r.dataset.t);
+    r.onmousemove = e => showTip(e, `<b>${esc(t.terms)}</b><br>${t.advertisers} advertisers · ${t.invoices} invoices<br>Terms ${t.days} days · actual ${t.avg_days_to_pay.toFixed(1)}<br>${(t.pct_paid_late * 100).toFixed(0)}% paid after terms`); r.onmouseleave = hideTip; });
+  $('#termsT').innerHTML = `<thead><tr><th class="l">Terms</th><th>Advertisers</th><th>Avg days to pay</th><th>vs. terms</th><th>Paid late</th><th>Open AR</th><th>Past due</th><th>Discounts taken</th></tr></thead><tbody>` +
+    T.map(t => `<tr style="cursor:default"><td class="l"><b>${esc(t.terms)}</b></td><td>${t.advertisers}</td><td>${t.avg_days_to_pay.toFixed(1)}</td>
+      <td class="${t.days_beyond_terms > 5 ? 'late' : t.days_beyond_terms < 0 ? 'early' : ''}">${t.days_beyond_terms > 0 ? '+' : ''}${t.days_beyond_terms.toFixed(1)}</td>
+      <td>${(t.pct_paid_late * 100).toFixed(0)}%</td><td>${usd(t.open_ar)}</td><td class="${t.past_due ? 'pd' : ''}">${t.past_due ? usd(t.past_due) : '–'}</td>
+      <td>${t.discounts_earned ? usd(t.discounts_earned) : '–'}</td></tr>`).join('') + '</tbody>';
+}
+
+/* ---------- advertiser table ---------- */
+const COLS = [
+  ['rank', '#', 'n'], ['advertiser', 'Advertiser', 's'], ['bar', '', 'x'], ['ttm_revenue', 'Revenue 12 mo.', 'n'],
+  ['ttm_true_up', 'True-ups', 'n'], ['terms', 'Terms', 's'], ['avg_days_to_pay', 'Days to pay', 'n'], ['days_beyond_terms', 'vs. terms', 'n'],
+  ['open_ar', 'Open AR', 'n'], ['past_due', 'Past due', 'n'], ['max_dpd', 'Days late', 'n'], ['dso', 'DSO', 'n'], ['status', 'Status', 's'],
+];
+function table() {
+  const rows = D.accounts.filter(a => (!S.seg || a.segment === S.seg) && a.advertiser.toLowerCase().includes(S.q));
+  const rank = Object.fromEntries([...D.accounts].sort((a, b) => b.ttm_revenue - a.ttm_revenue).map((a, i) => [a.id, i + 1]));
+  const val = (a, k) => k === 'status' ? statusOf(a)[0] : k === 'rank' ? rank[a.id] : k === 'terms' ? (a.contract ? a.contract.terms * 10 + (a.contract.terms_label.includes('/') ? 1 : 0) : -1) : a[k] ?? -999;
+  rows.sort((a, b) => { const x = val(a, S.sort), y = val(b, S.sort); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * S.dir; });
+  const maxRev = Math.max(...D.accounts.map(a => a.ttm_revenue)), maxAr = Math.max(...D.accounts.map(a => a.open_ar));
+  $('#advT thead').innerHTML = '<tr>' + COLS.map(([k, l, t]) => t === 'x' ? `<th class="l">${S.bar === 'rev' ? 'Revenue' : 'Open AR by age'}</th>` :
+    `<th class="${t === 's' ? 'l' : ''}" ${S.sort === k ? `aria-sort="${S.dir < 0 ? 'descending' : 'ascending'}"` : ''}><button data-k="${k}">${l}${S.sort === k ? (S.dir < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('') + '</tr>';
+  $('#advT tbody').innerHTML = rows.map(a => {
+    const [st, cls] = statusOf(a);
+    const bar = S.bar === 'rev'
+      ? `<div class="bar"><i style="width:${a.ttm_usage / maxRev * 100}%;background:var(--s1)"></i><i style="width:${a.ttm_true_up / maxRev * 100}%;background:var(--s2)"></i></div>`
+      : `<div class="bar">${BUCKETS.map(([b, c]) => a[AKEY[b]] > 0 ? `<i style="width:${a[AKEY[b]] / maxAr * 100}%;background:${c}"></i>` : '').join('')}</div>`;
+    return `<tr data-id="${esc(a.id)}"><td class="muted">${rank[a.id]}</td><td class="name l"><b>${esc(a.advertiser)}</b><small>${esc(a.segment)} · ${esc(a.category || '')}</small></td><td class="l">${bar}</td>
+      <td>${usd(a.ttm_revenue)}</td><td>${a.ttm_true_up ? usd(a.ttm_true_up) : '–'}</td>
+      <td class="l">${a.contract ? esc(a.contract.terms_label) : '–'}</td><td>${a.avg_days_to_pay == null ? '–' : a.avg_days_to_pay.toFixed(0)}</td>
+      <td class="${a.days_beyond_terms > 5 ? 'late' : a.days_beyond_terms < 0 ? 'early' : ''}">${a.days_beyond_terms == null ? '–' : (a.days_beyond_terms > 0 ? '+' : '') + a.days_beyond_terms.toFixed(0)}</td><td>${usd(a.open_ar)}</td>
+      <td class="${a.past_due ? 'pd' : ''}">${a.past_due ? usd(a.past_due) : '–'}</td><td>${a.max_dpd || '–'}</td><td>${a.dso == null || !a.open_ar ? '–' : a.dso.toFixed(0)}</td>
+      <td class="l"><span class="chip ${cls}">${esc(st)}</span></td></tr>`;
+  }).join('');
+  $('#barKey').innerHTML = S.bar === 'rev' ? '<span><i style="background:var(--s1)"></i>Usage</span><span><i style="background:var(--s2)"></i>Minimum true-up</span>'
+    : BUCKETS.map(([b, c]) => `<span><i style="background:${c}"></i>${b === 'Current' ? 'Current' : b + ' days'}</span>`).join('');
+}
+$('#advT').addEventListener('click', e => {
+  const b = e.target.closest('th button');
+  if (b) { const k = b.dataset.k; S.dir = S.sort === k ? -S.dir : (k === 'advertiser' || k === 'rank' || k === 'status' || k === 'terms' ? 1 : -1); S.sort = k; if (['open_ar', 'past_due', 'max_dpd', 'dso'].includes(k)) setBar('ar'); if (['ttm_revenue', 'ttm_true_up', 'last_month'].includes(k)) setBar('rev'); table(); return; }
+  const tr = e.target.closest('tbody tr'); if (tr) openDrawer(tr.dataset.id);
+});
+const setBar = m => { S.bar = m; $('#bmRev').setAttribute('aria-pressed', m === 'rev'); $('#bmAr').setAttribute('aria-pressed', m === 'ar'); };
+$('#bmRev').onclick = () => { setBar('rev'); table(); };
+$('#bmAr').onclick = () => { setBar('ar'); table(); };
+$('#q').oninput = e => { S.q = e.target.value.trim().toLowerCase(); table(); };
+$('#segF').onchange = e => { S.seg = e.target.value; table(); };
+
+/* ---------- drawer ---------- */
+function openDrawer(id) {
+  const a = D.accounts.find(x => x.id === id), c = a.contract, inv = D.invoices.filter(i => i.account_id === id).reverse();
+  const max = Math.max(1, ...a.monthly.map(m => m.usage + m.true_up));
+  const [st, cls] = statusOf(a);
+  const rate = c ? (c.tier1_limit ? `$${c.cps.toFixed(2)} to ${c.tier1_limit.toLocaleString()}, then $${c.cps2.toFixed(2)}` : `$${c.cps.toFixed(2)} flat`) : '—';
+  const unb = D.unbilled.find(u => u.account_id === id);
+  $('#dpanel').innerHTML = `<button class="x" id="xBtn" aria-label="Close">×</button>
+    <div class="muted" style="font-size:13px">${esc(a.segment)} · ${esc(a.category || '')} · ${esc(a.id)}</div>
+    <h2 id="dName">${esc(a.advertiser)}</h2>
+    <div style="margin-top:6px"><span class="chip ${cls}">${esc(st)}</span> <span class="muted" style="font-size:13px">Billing: ${esc(a.contact)} · ${esc(a.email)}</span></div>
+    ${unb ? `<p class="prev" style="background:color-mix(in srgb,var(--bad) 10%,transparent)">${Number(unb.selections).toLocaleString()} selections in ${esc(mon(unb.period))} are held from billing because no contract is loaded. Approve the order form in <a href="#contracts" data-close>Contract agent</a>.</p>` : ''}
+    <div class="terms">
+      <div><span>Cost per selection</span><b>${esc(rate)}</b></div>
+      <div><span>Monthly minimum</span><b>${c ? (c.minimum ? usd(c.minimum) : 'None') : '—'}</b></div>
+      <div><span>Terms</span><b>${c ? esc(c.terms_label) : '—'}</b></div>
+      <div><span>Contract</span><b>${c ? esc(c.start.slice(0, 7)) + ' → ' + esc(c.end ? c.end.slice(0, 7) : 'open') : '—'}</b></div>
+      <div><span>Revenue 12 mo.</span><b>${usd(a.ttm_revenue)}</b></div>
+      <div><span>Avg days to pay</span><b>${a.avg_days_to_pay ?? '—'}${a.days_beyond_terms != null ? ` <small class="${a.days_beyond_terms > 5 ? 'late' : a.days_beyond_terms < 0 ? 'early' : 'muted'}">(${a.days_beyond_terms > 0 ? '+' : ''}${a.days_beyond_terms.toFixed(0)} vs. terms)</small>` : ''}</b></div>
+    </div>
+    <div class="key"><span><i style="background:var(--s1)"></i>Usage</span><span><i style="background:var(--s2)"></i>True-up</span>${c && c.minimum ? `<span>Minimum ${usd(c.minimum)}/mo · true-up in ${a.true_up_months} of 12 months</span>` : ''}</div>
+    <div class="mini">${a.monthly.map(m => `<div title="${esc(mon(m.period))}: usage ${usd(m.usage)}, true-up ${usd(m.true_up)}"><i style="height:${m.usage / max * 100}%;background:var(--s1)"></i><i style="height:${m.true_up / max * 100}%;background:var(--s2)"></i></div>`).join('')}</div>
+    <div class="mlab">${a.monthly.map(m => `<span>${esc(mon(m.period).slice(0, 1))}</span>`).join('')}</div>
+    <h3 style="margin:18px 0 6px">Invoices</h3>
+    <div class="scroll"><table><thead><tr><th class="l">Invoice</th><th>Total</th><th>True-up</th><th>Open</th><th>Due</th><th>Days late</th><th class="l">PDF</th></tr></thead><tbody>
+    ${inv.map(i => `<tr><td class="l">${esc(i.id)}<br><small class="muted">${esc(mon(i.period))} ${esc(i.period.slice(0, 4))}</small></td><td>${usd(i.total)}</td><td>${i.true_up ? usd(i.true_up) : '–'}</td>
+      <td class="${i.dpd > 0 && i.open > .005 ? 'pd' : ''}">${i.open > .005 ? usd(i.open) : 'Paid'}</td><td>${esc(dfmt(i.due_date).replace(/, \d{4}/, ''))}</td><td>${i.open > .005 && i.dpd ? i.dpd : '–'}</td>
+      <td class="l">${i.pdf ? `<a href="${esc(i.pdf)}" target="_blank" rel="noopener">PDF</a>` : '<span class="muted">in repo</span>'}${i.open > .005 && i.dpd > 0 ? ` · <a href="#collections" data-inv="${esc(i.id)}">Email</a>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  $('#drawer').classList.add('on');
+  $('#xBtn').focus();
+}
+const closeDrawer = () => $('#drawer').classList.remove('on');
+$('#drawer').addEventListener('click', e => {
+  if (e.target.id === 'drawer' || e.target.id === 'xBtn' || e.target.hasAttribute('data-close')) closeDrawer();
+  const l = e.target.closest('[data-inv]'); if (l) { S.inv = l.dataset.inv; S.tone = null; closeDrawer(); }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+/* ---------- collections ---------- */
+const TONES = ['Friendly reminder', 'Firm follow-up', 'Final notice', 'Payment plan offer', 'True-up dispute check-in'];
+const pastDue = () => D.invoices.filter(i => i.dpd > 0 && i.open > 0.005).sort((a, b) => b.dpd - a.dpd || b.open - a.open);
+function defaultTone(i) { if (i.unearned > 0) return TONES[0]; if (i.paid > 0) return TONES[4]; if (i.dpd > 60) return TONES[2]; if (i.dpd > 30) return TONES[1]; return TONES[0]; }
+function factsOf(i) {
+  const a = D.accounts.find(x => x.id === i.account_id);
+  const others = pastDue().filter(x => x.account_id === i.account_id && x.id !== i.id);
+  return { a, i, first: a.contact.split(' ')[0], others, totalPd: others.reduce((s, x) => s + x.open, i.open) };
+}
+function template(f, tone, n) {
+  const { a, i, first, others, totalPd } = f;
+  const inv = `invoice ${i.id} (${mon(i.period)} ${i.period.slice(0, 4)} usage)`;
+  const amt = usd(i.open), due = dfmt(i.due_date), late = `${i.dpd} days`;
+  const more = others.length ? `\n\nFor completeness, ${others.length === 1 ? 'one other invoice is' : others.length + ' other invoices are'} also past due (${others.map(o => o.id).join(', ')}), bringing the total past-due balance to ${usd(totalPd)}.` : '';
+  const sig = '\n\nThank you,\nAccounts Receivable\nKindling Marketplace, Inc.\nbilling@kindling.example';
+  const open = [[`I hope you're well. A quick note that ${inv} for ${amt} was due on ${due} and is now ${late} past due.`, `Just checking in on ${inv}. Our records show ${amt} outstanding, due ${due}, now ${late} late.`, `A friendly reminder that ${inv} (${amt}) passed its due date of ${due} and is ${late} past due.`],
+    [`Following up on ${inv}. The balance of ${amt} was due on ${due} and is now ${late} past due.`, `We still show ${amt} open on ${inv}, which was due ${due}. It is now ${late} past due.`, `This is our second note about ${inv}: ${amt}, due ${due}, now ${late} past due.`],
+    [`This is a final notice for ${inv}. ${amt} was due on ${due} and is now ${late} past due.`, `We have not received payment for ${inv}. ${amt} has been outstanding ${late} past its ${due} due date, and this is our final notice before escalation.`]];
+  const S2 = {
+    'Friendly reminder': [open[0], `\n\nIf payment is already on its way, please disregard this note. Otherwise, could you let me know when we can expect it? The invoice PDF is attached for convenience.`, `Reminder: ${i.id} for ${amt} is ${late} past due`],
+    'Firm follow-up': [open[1], `\n\nPlease arrange payment by ${dfmt(addDays(D.meta.as_of, 7))}, or reply with the expected payment date and any issue holding it up. The invoice is attached.`, `Second notice: ${i.id} (${amt}) is ${late} past due`],
+    'Final notice': [open[2], `\n\nPlease remit payment by ${dfmt(addDays(D.meta.as_of, 5))}. If we can't confirm a payment date by then, campaign delivery may be paused under the payment terms of your order form. If something is blocking payment, please reply today so we can resolve it.`, `Final notice: ${i.id} — ${amt}, ${late} past due`],
+    'Payment plan offer': [[`I'm reaching out about ${inv}: ${amt} was due on ${due} and is ${late} past due.`, `We noticed ${inv} (${amt}, due ${due}) is still open, ${late} past due.`], `\n\nIf timing is the issue, we're happy to set up a short payment plan, for example two installments of ${usd(totalPd / 2)} over the next 30 days. Reply with what works and I'll send a confirmation.`, `Options to settle ${i.id} (${amt})`],
+    'True-up dispute check-in': [[`Thank you for your payment on ${inv}. We applied ${usd(i.paid)} toward the usage charges; the remaining ${amt} is the minimum-commitment true-up, now ${late} past due.`, `We received ${usd(i.paid)} for ${inv} and applied it to the usage charges. The minimum-commitment true-up of ${amt} remains open, ${late} past due.`], `\n\nThe true-up is the difference between the monthly minimum in your order form${a.contract ? ` (${usd(a.contract.minimum)})` : ''} and usage charges for the month. If you'd like to walk through the calculation or discuss your commitment level going forward, I'm glad to set up a call this week.`, `${i.id}: open true-up balance of ${amt}`],
+  }[tone];
+  let opener = S2[0][n % S2[0].length];
+  if (i.unearned > 0 && tone !== 'Final notice') opener = [`Thank you for your payment on ${inv}. It arrived ${i.days_to_pay} days after the invoice date, outside the 10-day window for the 2% early-pay discount, so the ${amt} deducted is still open and now ${late} past due.`,
+    `We applied your payment on ${inv}, received on day ${i.days_to_pay}. The 2% early-pay discount applies to payments within 10 days, so the ${amt} deducted remains open (${late} past due).`][n % 2];
+  return { subject: S2[2], body: `Hi ${first},\n\n${opener}${more}${S2[1]}${sig}` };
+}
+function addDays(iso, d) { const [y, m, dd] = iso.split('-').map(Number); const t = new Date(y, m - 1, dd + d); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; }
+
+function collections() {
+  const L = pastDue();
+  if (!S.inv || !L.find(i => i.id === S.inv)) S.inv = L[0]?.id;
+  $('#pdSub').textContent = `${L.length} invoices · ${usd(L.reduce((s, i) => s + i.open, 0))} open · sorted by days late`;
+  $('#ilist').innerHTML = L.map(i => `<button class="irow" data-id="${esc(i.id)}" aria-pressed="${i.id === S.inv}"><b>${esc(i.advertiser)}</b><span class="amt">${usd(i.open)}</span>
+    <small>${esc(i.id)}${i.paid > 0 ? ' · short-paid' : ''}</small><small class="pd" style="text-align:right">${i.dpd} days late</small></button>`).join('');
+  const i = L.find(x => x.id === S.inv); if (!i) return;
+  const f = factsOf(i);
+  if (!S.tone) S.tone = defaultTone(i);
+  $('#cmpTitle').textContent = `Collection email: ${i.advertiser}`;
+  $('#facts').innerHTML = [['Invoice', i.id], ['Open', usd(i.open)], ['Days late', i.dpd], ['Due', dfmt(i.due_date)], ['Billed', usd(i.total) + (i.true_up ? ` (true-up ${usd(i.true_up)})` : '')], ['All past due', usd(f.totalPd)]]
+    .map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('') + (i.pdf ? `<div><span>Invoice PDF</span><b><a href="${esc(i.pdf)}" target="_blank" rel="noopener">Open</a></b></div>` : '');
+  $('#pills').innerHTML = TONES.map(t => `<button data-t="${esc(t)}" aria-pressed="${t === S.tone}">${esc(t)}</button>`).join('');
+  $('#toLine').textContent = `To: ${f.a.contact} <${f.a.email}>`;
+  fill(template(f, S.tone, S.n), 'Template draft');
+}
+function fill(m, src) {
+  $('#subj').value = m.subject; $('#body').value = m.body; $('#genNote').textContent = src;
+  const i = D.invoices.find(x => x.id === S.inv), a = D.accounts.find(x => x.id === i.account_id);
+  $('#mail').href = `mailto:${encodeURIComponent(a.email)}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
+}
+$('#ilist').addEventListener('click', e => { const b = e.target.closest('.irow'); if (b) { S.inv = b.dataset.id; S.tone = null; S.n = 0; collections(); } });
+$('#pills').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.tone = b.dataset.t; S.n = 0; collections(); } });
+$('#vary').onclick = () => { S.n++; if (sample) return claudeEmail(); const i = D.invoices.find(x => x.id === S.inv); fill(template(factsOf(i), S.tone, S.n), `Template variant ${S.n + 1}`); };
+$('#gen').onclick = () => claudeEmail();
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText(`Subject: ${$('#subj').value}\n\n${$('#body').value}`); $('#genNote').textContent = 'Copied.'; } catch { $('#genNote').textContent = 'Copy blocked here: select the text and copy it.'; } };
+let ctl = null;
+async function claudeEmail() {
+  if (!sample) { $('#genNote').textContent = 'Claude isn\'t available in this view; showing the template draft.'; return; }
+  const i = D.invoices.find(x => x.id === S.inv), f = factsOf(i);
+  if (ctl) ctl.abort(); ctl = new AbortController();
+  $('#gen').disabled = true; $('#genNote').textContent = 'Claude is writing…';
+  const facts = { advertiser: f.a.advertiser, contact_name: f.a.contact, invoice: i.id, service_month: `${mon(i.period)} ${i.period.slice(0, 4)}`, invoice_total: usd(i.total),
+    usage_charges: usd(i.usage), minimum_true_up_on_invoice: usd(i.true_up), amount_paid: usd(i.paid), amount_open: usd(i.open), due_date: dfmt(i.due_date), days_past_due: i.dpd,
+    payment_terms: f.a.contract ? `Net ${f.a.contract.terms}` : '', monthly_minimum: f.a.contract ? usd(f.a.contract.minimum) : '',
+    other_past_due_invoices: f.others.map(o => `${o.id} ${usd(o.open)} ${o.dpd} days`), total_past_due: usd(f.totalPd), today: dfmt(D.meta.as_of),
+    short_paid: i.paid > 0 && !(i.unearned > 0), unearned_early_pay_discount: i.unearned > 0 ? usd(i.unearned) : null,
+    days_from_invoice_to_payment: i.days_to_pay, early_pay_terms: f.a.contract ? f.a.contract.terms_label : '' };
+  const prompt = `You write accounts-receivable collection emails for the finance team at Kindling Marketplace, an ad marketplace (fictional demo company).
+Write ONE email in this tone: "${S.tone}".
+Facts (use them exactly; invent no other numbers, dates, people or policies): ${JSON.stringify(facts)}
+Requirements:
+- Address the contact by first name. Name the invoice number, the open amount and how many days past due it is.
+- If other invoices are past due, mention them briefly with the total.
+- If short_paid is true, explain the open balance is the minimum-commitment true-up and offer to walk through it.
+- If unearned_early_pay_discount is set, explain the 2% discount was taken after the 10-day window, so that amount is still owed.
+- Mention the invoice PDF is attached. Under 170 words. Plain text, no markdown.
+- Sign as: Accounts Receivable, Kindling Marketplace, Inc. (billing@kindling.example)
+- This is draft #${S.n + 1}: use different wording and structure from a typical first draft.
+Return only JSON: {"subject": "...", "body": "..."}`;
+  try {
+    const r = await sample(prompt, { signal: ctl.signal, modelTier: 'quick', cache: false });
+    const m = JSON.parse(r.text.slice(r.text.indexOf('{'), r.text.lastIndexOf('}') + 1));
+    if (!m.subject || !m.body) throw new Error('bad');
+    fill({ subject: String(m.subject), body: String(m.body) }, `Written by Claude · ${S.tone} · draft ${S.n + 1}`);
+  } catch (e) {
+    if (e && e.code === 'not_granted') { sample = null; $('#gen').style.display = 'none'; }
+    $('#genNote').textContent = e && e.code === 'rate_limited' ? 'Claude is busy; try again in a moment.' : e && e.name === 'AbortError' ? '' : 'Claude couldn\'t write this one; the template draft is shown.';
+  } finally { $('#gen').disabled = false; }
+}
+
+/* ---------- contract agent ---------- */
+const FIELDS = ['advertiser', 'billing_contact', 'billing_email', 'start_date', 'term_months', 'cpp_tier1', 'tier1_limit', 'cpp_tier2', 'monthly_minimum', 'minimum_start_date', 'payment_terms_days'];
+const LABEL = { advertiser: 'Advertiser', billing_contact: 'Billing contact', billing_email: 'Billing email', start_date: 'Start date', term_months: 'Term (months)', cpp_tier1: 'Cost per selection (tier 1)', tier1_limit: 'Tier 1 limit (selections/mo)', cpp_tier2: 'Cost per selection (tier 2)', monthly_minimum: 'Monthly minimum', minimum_start_date: 'Minimum starts', payment_terms_days: 'Payment terms (days)' };
+const norm = s => String(s || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase();
+function checkExt(ext, text) {
+  const doc = norm(text), rows = [], num = x => x === null || x === '' || x === undefined ? null : Number(x);
+  const v = Object.fromEntries(FIELDS.map(f => [f, (ext[f] || {}).value ?? null]));
+  for (const f of FIELDS) {
+    const q = (ext[f] || {}).quote, issues = [];
+    if (v[f] !== null && v[f] !== '' && !q) issues.push('no source quote');
+    else if (q && !doc.includes(norm(q))) issues.push('quote not found in document');
+    rows.push({ field: f, value: v[f], quote: q, issues });
+  }
+  const by = Object.fromEntries(rows.map(r => [r.field, r])), flag = (f, m) => by[f].issues.push(m);
+  for (const r of ['advertiser', 'start_date', 'cpp_tier1', 'payment_terms_days']) if (v[r] === null || v[r] === '') flag(r, 'required');
+  if (v.start_date && !/^\d{4}-\d{2}-\d{2}$/.test(v.start_date)) flag('start_date', 'not a date');
+  const t1 = num(v.cpp_tier1), t2 = num(v.cpp_tier2), lim = num(v.tier1_limit);
+  if (t1 !== null && !(t1 >= 3 && t1 <= 15)) flag('cpp_tier1', 'outside $3–$15 range');
+  if ((t2 === null) !== (lim === null)) flag('cpp_tier2', 'tier limit and tier-2 rate must both be set or both empty');
+  if (t1 !== null && t2 !== null && t2 >= t1) flag('cpp_tier2', 'tier-2 rate should be below tier 1');
+  if (v.payment_terms_days !== null && ![15, 30, 45, 60].includes(num(v.payment_terms_days))) flag('payment_terms_days', 'unusual terms');
+  if (v.minimum_start_date && v.start_date && v.minimum_start_date <= v.start_date) flag('minimum_start_date', 'should be after the start date');
+  const uns = ext.unsupported_terms || [];
+  if (/\bminimum\b/.test(doc) && !num(v.monthly_minimum) && !uns.some(u => /minimum/i.test(u.term))) flag('monthly_minimum', 'document mentions a minimum but none was extracted');
+  for (const u of uns) {
+    const blocking = u.affects_invoice_amount !== false;
+    rows.push({ field: 'UNSUPPORTED TERM', value: u.term, quote: u.quote, note: !blocking, issues: (blocking ? ['blocks approval: changes the invoice amount; route to finance'] : []).concat(doc.includes(norm(u.quote)) ? [] : ['quote not found in document']) });
+  }
+  return rows;
+}
+function contracts() {
+  const docs = D.inbox;
+  $('#inbox').innerHTML = docs.map((d, k) => { const nm = (d.text.match(/Advertiser:\s*(.+)/) || [])[1] || d.file; const st = S.approved[d.file] ? 'Loaded to billing' : S.ext[d.file] ? (S.ext[d.file].rows.every(r => !r.issues.length) ? 'Ready to approve' : 'Needs review') : 'Not processed';
+    return `<button class="inb" data-k="${k}" aria-pressed="${k === S.doc}"><b>${esc(nm.trim())}</b><span class="note">${esc(d.file)} · ${esc(st)}</span></button>`; }).join('');
+  const d = docs[S.doc], ex = S.ext[d.file];
+  $('#docTitle').textContent = d.file;
+  let html = esc(d.text);
+  if (ex) for (const r of ex.rows) if (r.quote && r.quote.length > 8) { const q = esc(r.quote.replace(/\s+/g, ' ').trim()); const re = new RegExp(q.split(' ').map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')); html = html.replace(re, m => `<mark>${m}</mark>`); }
+  $('#doc').innerHTML = html;
+  $('#ftab').innerHTML = ex ? ex.rows.map(r => `<tr><td>${esc(r.field === 'UNSUPPORTED TERM' ? (r.note ? 'Note' : 'Unsupported term') : LABEL[r.field])}</td><td class="v">${r.value === null || r.value === '' ? '<span class="muted">—</span>' : esc(r.value)}</td>
+    <td>${r.quote ? `<q>${esc(r.quote)}</q>` : ''}${r.issues.map(i => `<span class="iss">⚠ ${esc(i)}</span>`).join('')}${!r.issues.length && (r.value !== null && r.value !== '') ? '<span style="color:var(--ok);font-weight:600"> ✓ quote found</span>' : ''}</td></tr>`).join('')
+    : `<tr><td colspan="3" class="muted">Run an extraction to see the terms.</td></tr>`;
+  const clean = ex && ex.rows.every(r => !r.issues.length), done = S.approved[d.file];
+  $('#approve').disabled = !clean || !!done;
+  $('#apNote').textContent = done ? `Approved ${done.at}` : !ex ? '' : clean ? 'All checks pass.' : `${ex.rows.filter(r => r.issues.length).length} item(s) need a person before this can load.`;
+  $('#preview').innerHTML = done ? done.html : '';
+  $('#extNote').textContent = ex ? ex.by : sample ? '' : 'Claude isn\'t available in this view; use the offline extraction.';
+}
+$('#inbox').addEventListener('click', e => { const b = e.target.closest('.inb'); if (b) { S.doc = +b.dataset.k; contracts(); } });
+$('#extOff').onclick = () => { const d = D.inbox[S.doc]; S.ext[d.file] = { rows: d.offline.rows, by: 'Offline pattern extractor (the Python fallback), with the same checks' }; contracts(); };
+$('#ext').onclick = async () => {
+  const d = D.inbox[S.doc];
+  if (!sample) { $('#extNote').textContent = 'Claude isn\'t available in this view; use the offline extraction.'; return; }
+  $('#ext').disabled = true; $('#extNote').textContent = 'Claude is reading the order form…';
+  const prompt = `You extract billing terms from an advertiser order form for an ad marketplace's billing system.
+Fields the system supports: advertiser, billing_contact (person's name), billing_email, start_date (YYYY-MM-DD), term_months (integer), cpp_tier1 (dollars per selection), tier1_limit (selections per calendar month at tier 1; null if flat), cpp_tier2 (rate above the limit; null if flat), monthly_minimum (dollars per CALENDAR MONTH; 0 if none), minimum_start_date (YYYY-MM-DD if the minimum starts after start_date, else null), payment_terms_days (days from invoice date to due date).
+Rules: use only what the document says. For each field give the exact supporting text copied verbatim from the document as "quote" (null if not stated). Never convert a term into a different shape: a quarterly or annual minimum, a credit, rollover, discretionary adjustment or late interest goes in unsupported_terms with its verbatim quote and whether it changes what the advertiser is invoiced. Numbers only in numeric fields.
+Return only JSON: {"advertiser":{"value":...,"quote":...}, ...every field..., "unsupported_terms":[{"term":"...","quote":"...","affects_invoice_amount":true}]}
+<order_form>
+${d.text}
+</order_form>`;
+  try {
+    const r = await sample(prompt, { modelTier: 'default' });
+    const ext = JSON.parse(r.text.slice(r.text.indexOf('{'), r.text.lastIndexOf('}') + 1));
+    S.ext[d.file] = { rows: checkExt(ext, d.text), by: 'Extracted by Claude; checked by the same deterministic controls as the pipeline', ext };
+  } catch (e) {
+    if (e && e.code === 'not_granted') sample = null;
+    $('#extNote').textContent = e && e.code === 'rate_limited' ? 'Claude is busy; try again shortly.' : 'Extraction failed; try again or use the offline extraction.';
+  } finally { $('#ext').disabled = false; contracts(); }
+};
+$('#approve').onclick = () => {
+  const d = D.inbox[S.doc], ex = S.ext[d.file], v = Object.fromEntries(ex.rows.filter(r => FIELDS.includes(r.field)).map(r => [r.field, r.value]));
+  const name = String(v.advertiser).trim(), acct = D.accounts.find(a => a.advertiser.toLowerCase() === name.toLowerCase());
+  const unb = acct && D.unbilled.find(u => u.account_id === acct.id);
+  let html;
+  if (unb) {
+    const sel = Number(unb.selections), lim = v.tier1_limit ? Number(v.tier1_limit) : null, t1 = Number(v.cpp_tier1), t2 = Number(v.cpp_tier2 || 0);
+    const usage = lim ? Math.min(sel, lim) * t1 + Math.max(sel - lim, 0) * t2 : sel * t1, min = Number(v.monthly_minimum || 0), tu = Math.max(min - usage, 0);
+    html = `<div class="prev"><b>Billing unblocked.</b> ${esc(name)}'s held ${esc(mon(unb.period))} usage now bills on the next run: ${sel.toLocaleString()} selections × $${t1.toFixed(2)} = ${usd(usage)}${tu ? ` + true-up ${usd(tu)}` : ` (above the ${usd(min)} minimum, no true-up)`}. Invoice total ${usd(usage + tu)}, due Net ${esc(v.payment_terms_days)}. The "usage with no approved contract" exception clears.</div>`;
+  } else html = `<div class="prev"><b>Loaded.</b> ${esc(name)} bills from ${esc(dfmt(v.start_date))}: $${Number(v.cpp_tier1).toFixed(2)} per selection${v.tier1_limit ? ` to ${Number(v.tier1_limit).toLocaleString()}, then $${Number(v.cpp_tier2).toFixed(2)}` : ''}${Number(v.monthly_minimum) ? `, ${usd(Number(v.monthly_minimum))} monthly minimum${v.minimum_start_date ? ` from ${esc(dfmt(v.minimum_start_date))}` : ''}` : ''}, Net ${esc(v.payment_terms_days)}.</div>`;
+  const now = new Date(); S.approved[d.file] = { at: now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }), html, name };
+  contracts(); header(); controls();
+};
+
+/* ---------- controls ---------- */
+function controls() {
+  $('#chkT').innerHTML = '<thead><tr><th class="l">Check</th><th>Expected</th><th>Actual</th><th class="l">Result</th></tr></thead><tbody>' + D.checks.map(c => {
+    const money = /\(\$\)/.test(c.check); const f = x => money ? usd(x) : Number(x).toLocaleString();
+    return `<tr style="cursor:default"><td class="l" style="white-space:normal">${esc(c.check.replace(' ($)', ''))}</td><td>${f(c.expected)}</td><td>${f(c.actual)}</td><td class="l"><span class="chip ${c.pass ? 'ok' : 'bad'}">${c.pass ? 'Pass' : 'Fail'}</span></td></tr>`; }).join('') + '</tbody>';
+  const cleared = new Set(Object.values(S.approved).map(a => a.name.toLowerCase()));
+  $('#exc').innerHTML = D.exceptions.map(e => { const ok = cleared.has(String(e.account).toLowerCase());
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--rule)"><span class="chip ${ok ? 'ok' : 'bad'}">${ok ? 'Cleared by approval' : esc(e.type)}</span> <b>${esc(e.account)}</b><div class="note">${esc(e.detail)}</div></div>`; }).join('') || '<p class="note">None.</p>';
+  const ap = Object.entries(S.approved);
+  $('#log').innerHTML = ap.length ? ap.map(([f, a]) => `<div>${esc(a.at)} · ${esc(a.name)} · ${esc(f)}</div>`).join('') : 'None yet.';
+}
+
+/* ---------- routing ---------- */
+function route() {
+  const v = ['overview', 'collections', 'contracts', 'controls'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  document.querySelectorAll('#tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (v === 'collections') collections();
+  if (v === 'contracts') contracts();
+}
+addEventListener('hashchange', route);
+
+/* ---------- boot ---------- */
+fetch('data.json').then(r => r.json()).then(d => {
+  D = d;
+  header(); aging(); dsoChart(); agingTrend(); billChart(); segChart(); termsView(); table(); controls(); route();
+}).catch(() => { $('#finding').textContent = 'Couldn\'t load the data file.'; });
+$('#gen').style.display = 'none'; $('#ext').style.display = 'none';
+(async () => {
+  try { sample = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch { sample = null; }
+  if (sample) { $('#gen').style.display = ''; $('#ext').style.display = ''; }
+  if (D) { if (location.hash === '#contracts') contracts(); }
+})();
+}
+</script>
+</body>
+</html>
