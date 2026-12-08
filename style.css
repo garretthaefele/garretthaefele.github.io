@@ -1,0 +1,50 @@
+/* VOICE work, personal: a finance leader's case-study book, exact and calm
+   IDEA a printed case-study binder: each project opens with its numbers, then the exhibit, then how it works
+   PICTURE the real tools, framed large: dashboards and workbooks as exhibits
+   COLOUR ice ground, deep ink, blue for the work, hot pink for the one thing to click
+   TYPE Space Grotesk for headings and figures, Inter for text
+   LAYOUT laptop: statement left with the exhibit beside it, projects as alternating rows; phone: stacked, exhibit under the statement */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0b3040);--ink:light-dark(#06222e,#e4f3f8);--mute:light-dark(#47616d,#93b3c0);--rule:light-dark(#c3dae3,#1c4a5c);--hot:light-dark(#c8105a,#ff4f93);--blue:light-dark(#1f6fd1,#5ea8f5);--deep:#06222e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1}
+a{color:var(--blue)}
+img{max-width:100%;display:block}
+.band{padding:clamp(28px,4.5vw,72px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;padding:18px max(5vw,16px) 0;max-width:calc(1180px + 10vw);margin:0 auto}
+.nav .me{font:600 17px "Space Grotesk",sans-serif;color:var(--ink);text-decoration:none}
+.nav nav{display:flex;flex-wrap:wrap;gap:4px 18px}
+.nav nav a{color:var(--mute);text-decoration:none;font-weight:500;padding:10px 0}
+.nav nav a:hover{color:var(--ink)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:8px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);white-space:nowrap}
+.btn.pri{background:var(--hot);border-color:var(--hot);color:#fff}
+.btn:hover{filter:brightness(1.06)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+
+.frame{border-radius:12px;overflow:hidden;background:var(--panel);border:1px solid var(--rule);box-shadow:0 18px 40px -24px rgba(6,34,46,.45)}
+.frame .bar{height:26px;display:flex;align-items:center;gap:6px;padding:0 12px;background:var(--deep)}
+.frame .bar i{width:9px;height:9px;border-radius:50%;background:#2c5566}
+.frame img{width:100%;height:auto}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));border-top:1px solid var(--rule);margin-top:18px}
+.stats div{padding:12px 14px 0 0}
+.stats b{display:block;font:600 clamp(22px,2.4vw,30px)/1.15 "Space Grotesk",sans-serif;white-space:nowrap}
+.stats span{font-size:14px;color:var(--mute)}
+
+.deep{background:var(--deep);color:#e4f3f8}
+.deep .muted{color:#93b3c0}
+.deep a{color:#8fc6ff}
+footer{font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:12px;border:1px solid var(--rule);color:var(--ink);background:var(--panel)}
+.tag.ai{background:var(--hot);border-color:var(--hot);color:#fff}

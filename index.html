@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garrett Haefele</title>
+<meta name="claude:search" content="A finance leader&#x27;s portfolio of practical AI projects for FP&amp;A: a contract-to-cash billing and collections tool with an AI contract agent, a month-end variance engine, and a headcount reconciler. Each project has a case study, screenshots, a live demo or sample workbook, and code. Also called a finance portfolio, case studies or AI for FP&amp;A examples.">
+<meta name="description" content="FP&amp;A and strategic finance leader rebuilding everyday finance work with AI and controls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(34px,4.4vw,54px);margin:6px 0 16px;text-wrap:balance}
+.hero .lede{font-size:18px;max-width:34em}
+.who{font-weight:600;color:var(--mute)}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+@media(max-width:760px){.ways{grid-template-columns:minmax(0,1fr)}}
+.ways div{padding:18px 22px 6px 0}
+.ways .n{font:600 14px "Space Grotesk",sans-serif;color:var(--hot)}
+.ways h3{font-size:22px;margin:4px 0 6px}
+.ways p{margin:0 0 10px;color:var(--mute)}
+h2{font-size:clamp(26px,3vw,36px);margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 28px;max-width:44em}
+.proj{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(20px,3.5vw,48px);align-items:center;padding:34px 0;border-top:1px solid var(--rule)}
+.proj.flip .shot{order:2}
+@media(max-width:860px){.proj{grid-template-columns:minmax(0,1fr)}.proj.flip .shot{order:0}}
+.proj h3{font-size:clamp(24px,2.6vw,32px);margin:2px 0 10px}
+.proj h3 a{color:inherit;text-decoration:none}
+.shot{display:block}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.filters button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.filters button span{font-weight:500;color:var(--mute);margin-left:4px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.filters button[aria-pressed=true] span{color:inherit;opacity:.7}
+.proj[hidden]{display:none}
+.pov{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.pov{grid-template-columns:minmax(0,1fr)}}
+.pov h2{color:#fff}
+.pov p{max-width:38em;color:#c9dfe7}
+.pov .big{font:500 clamp(20px,2vw,24px)/1.4 "Space Grotesk",sans-serif;color:#fff}
+.vs{width:100%;border-collapse:collapse;font-size:15px}
+.vs th{text-align:left;font:600 15px "Space Grotesk",sans-serif;padding:10px 12px;border-bottom:2px solid #ff4f93;color:#fff}
+.vs th:first-child{color:#93b3c0;border-bottom-color:#2c5566}
+.vs td{padding:11px 12px;border-bottom:1px solid #1c4a5c;vertical-align:top}
+.vs td:first-child{color:#93b3c0}
+.vs td:last-child{color:#fff;font-weight:500}
+.scroll{overflow-x:auto}
+.about{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:760px){.about{grid-template-columns:minmax(0,1fr)}}
+.about p{max-width:40em}
+.cred li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<header class="nav"><a class="me" href="index.html">Garrett Haefele</a>
+<nav><a href="index.html#view">My view</a><a href="index.html#projects">Projects</a><a href="index.html#about">About</a><a href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a><a href="mailto:garretthaefele@gmail.com">Email</a></nav></header>
+
+<section class="band" style="padding-top:clamp(24px,3vw,48px)"><div class="wrap hero">
+  <div>
+    <p class="who">Garrett Haefele · FP&amp;A and strategic finance</p>
+    <h1>I rebuild everyday FP&amp;A work with AI, and the controls that make it safe to use.</h1>
+    <p class="lede">15+ years in FP&amp;A at Engine, Thumbtack and Gap Inc. These are working tools built on realistic data: billing and collections, month-end flux, and headcount, each with a live demo or sample output.</p>
+    <div class="btns"><a class="btn pri" href="#projects">See the projects</a><a class="btn" href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a><a class="btn" href="mailto:garretthaefele@gmail.com">Email me</a></div>
+  </div>
+  <figure><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/c2c-overview.jpg" alt="The live dashboard: AR aging, DSO trend and monthly billings, headed by the finding." loading="lazy"></div><figcaption>Contract-to-Cash: The live dashboard: AR aging, DSO trend and monthly billings, headed by the finding.</figcaption></figure>
+</div></section>
+
+<section class="band deep" id="view"><div class="wrap pov">
+  <div>
+    <h2>My view of FP&amp;A</h2>
+    <p class="big">FP&amp;A used to report the news: close the month, explain the variance, write the budget commentary. That work still matters, but it's table stakes.</p>
+    <p>The finance teams that move a company work inside the business as a true partner. They sit in the operating reviews, own the models that decide where the next dollar and the next hire go, and close the loop between plan and results. That's how a company earns real operating leverage, and how finance becomes a center of excellence instead of a function off to the side.</p>
+    <p>Getting there takes a growth mindset, including about tools. AI takes the repetitive work off the team (the reconciliations, first drafts and follow-ups) so analysts spend their time on the conversations that change outcomes. The projects below are how I put that into practice.</p>
+  </div>
+  <div class="scroll"><table class="vs">
+    <thead><tr><th>Reporting the news</th><th>Business partner</th></tr></thead>
+    <tbody>
+      <tr><td>Explains last month</td><td>Changes the next decision</td></tr>
+      <tr><td>Annual budget, then variance reports</td><td>Rolling forecast and a set operating rhythm</td></tr>
+      <tr><td>Assembles spreadsheets</td><td>Runs automated, controlled pipelines</td></tr>
+      <tr><td>Asks owners for explanations</td><td>Owns the drivers with them</td></tr>
+      <tr><td>Sits outside the business</td><td>Embedded with the people who run it</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>How I use AI in finance</h2>
+  <p class="sub">The question I get most in interviews. The short answer is three levels, and the projects below are built to show each one.</p>
+  <div class="ways">
+    <div><p class="n">1 · Assistant</p><h3>Drafts and analysis</h3><p>First drafts of variance commentary, models and executive narrative, reviewed by me.</p></div>
+    <div><p class="n">2 · Automation</p><h3>Recurring close work, end to end</h3><p>Flux reporting and headcount reconciliation that run in seconds, with tie-outs built in.</p></div>
+    <div><p class="n">3 · Agent</p><h3>Reads documents, takes action</h3><p>An agent pulls billing terms from contracts; deterministic checks and a person approve before anything is billed.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="projects" style="padding-top:8px"><div class="wrap">
+  <h2>Projects</h2>
+  <p class="sub">Each one uses synthetic data for a fictional company, so the numbers are realistic and nothing is confidential.</p>
+  <div class="filters" role="group" aria-label="Filter projects"><button data-f="All" aria-pressed="true">All <span>3</span></button><button data-f="AI" aria-pressed="false">AI <span>2</span></button><button data-f="Corporate FP&amp;A" aria-pressed="false">Corporate FP&amp;A <span>2</span></button></div>
+  <div id="plist">
+<article class="proj" data-tags="AI">
+  <a class="shot" href="contract-to-cash.html" aria-label="Contract-to-Cash case study"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/c2c-collections.jpg" alt="Collections: a ready-to-send payment email for any past-due invoice." loading="lazy"></div></a>
+  <div>
+    <p class="tags"><span class="tag ai">AI</span></p>
+    <h3><a href="contract-to-cash.html">Contract-to-Cash</a></h3>
+    <p>Usage billing, invoices, AR and collections for an ad marketplace, with an AI agent that reads new contracts and a person who approves them.</p>
+    <div class="stats"><div><b>455</b><span>invoices generated</span></div><div><b>$28.2M</b><span>billed, 12 months</span></div><div><b>$884K</b><span>past due surfaced</span></div></div>
+    <div class="btns"><a class="btn pri" href="contract-to-cash.html">Read the case study</a><a class="btn" href="demo/contract-to-cash/index.html">Open the live dashboard</a></div>
+  </div>
+</article>
+<article class="proj flip" data-tags="AI|Corporate FP&amp;A">
+  <a class="shot" href="variance-engine.html" aria-label="Month-End Variance Engine case study"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/ve-summary.jpg" alt="Summary tab: company P&amp;L vs. budget and the flagged variances, every figure a live formula." loading="lazy"></div></a>
+  <div>
+    <p class="tags"><span class="tag ai">AI</span><span class="tag">Corporate FP&amp;A</span></p>
+    <h3><a href="variance-engine.html">Month-End Variance Engine</a></h3>
+    <p>GL and budget exports in, a reconciled flux report out, with AI-drafted variance commentary for the analyst to review.</p>
+    <div class="stats"><div><b>2,635</b><span>GL lines reconciled</span></div><div><b>12</b><span>variances flagged</span></div><div><b>3 / 3</b><span>tie-outs pass</span></div></div>
+    <div class="btns"><a class="btn pri" href="variance-engine.html">Read the case study</a><a class="btn" href="files/Flux_Report_2026-09.xlsx">Sample flux report (Excel)</a></div>
+  </div>
+</article>
+<article class="proj" data-tags="Corporate FP&amp;A">
+  <a class="shot" href="headcount-reconciler.html" aria-label="Headcount Reconciler case study"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/hc-bridge.jpg" alt="Salary bridge: plan to open reqs, starts, unbudgeted hires and rate, to payroll, to the GL." loading="lazy"></div></a>
+  <div>
+    <p class="tags"><span class="tag">Corporate FP&amp;A</span></p>
+    <h3><a href="headcount-reconciler.html">Headcount Reconciler</a></h3>
+    <p>HRIS roster against the approved plan by position ID, explaining the personnel variance seat by seat.</p>
+    <div class="stats"><div><b>16</b><span>open reqs found</span></div><div><b>$226K</b><span>monthly salary not spent</span></div><div><b>3</b><span>HRIS data errors caught</span></div></div>
+    <div class="btns"><a class="btn pri" href="headcount-reconciler.html">Read the case study</a><a class="btn" href="files/Headcount_Recon_2026-09.xlsx">Sample reconciliation (Excel)</a></div>
+  </div>
+</article></div>
+</div></section>
+
+<section class="band" id="about" style="border-top:1px solid var(--rule)"><div class="wrap about">
+  <div>
+    <h2>About</h2>
+    <p>I'm a finance leader with 15+ years in FP&amp;A and strategic finance across marketplaces, high-growth tech and Fortune 500 retail. Most recently I was Director of Corporate FP&amp;A at Engine; before that I helped scale the FP&amp;A function 3x at Thumbtack, and spent five years in corporate FP&amp;A at Gap Inc.</p>
+    <p>My work is planning systems and operating rhythm: annual plans, forecasts, headcount governance, board reporting and the systems behind them (I led an Adaptive Planning implementation). This portfolio is where I show how that work changes with AI.</p>
+    <p>I design the logic, controls and outputs for each project; AI writes the code.</p>
+  </div>
+  <div>
+    <h3 style="font-size:20px;margin-top:6px">Credentials</h3>
+    <ul class="cred"><li>CMA · FMVA · passed CFA Level I</li><li>B.A. Finance, Cal Poly Pomona</li><li>Adaptive Planning, NetSuite, Workday, HiBob, SQL, Excel</li></ul>
+    <div class="btns"><a class="btn pri" href="mailto:garretthaefele@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a></div>
+  </div>
+</div></section>
+<script>
+{
+  const btns = document.querySelectorAll('.filters button'), cards = document.querySelectorAll('#plist .proj');
+  const apply = f => {
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+    let k = 0;
+    cards.forEach(c => { const show = f === 'All' || c.dataset.tags.split('|').includes(f); c.hidden = !show; if (show) { c.classList.toggle('flip', k % 2 === 1); k++; } });
+  };
+  btns.forEach(b => b.addEventListener('click', () => apply(b.dataset.f)));
+}
+</script>
+<footer class="band deep" style="padding-block:28px"><div class="wrap">
+<span>Garrett Haefele · Corte Madera, CA · <a href="mailto:garretthaefele@gmail.com">garretthaefele@gmail.com</a> · <a href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a></span>
+<span class="muted">All projects use synthetic data. I design the logic and controls; AI writes the code.</span>
+</div></footer>
+</body>
+</html>

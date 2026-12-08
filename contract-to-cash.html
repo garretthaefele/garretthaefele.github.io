@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contract-to-Cash · Garrett Haefele</title>
+<meta name="claude:search" content="Case study page for Contract-to-Cash, a finance automation project: Usage billing, invoices, AR and collections for an ad marketplace, with an AI agent that reads new contracts and a person who approves them. It shows the problem, how the tool works, screenshots, the controls built in, and links to a live demo or sample output and the code.">
+<meta name="description" content="Usage billing, invoices, AR and collections for an ad marketplace, with an AI agent that reads new contracts and a person who approves them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,52px);align-items:start}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.top h1{font-size:clamp(32px,4vw,50px);margin:6px 0 14px;text-wrap:balance}
+.top .lede{font-size:18px}
+.back{font-size:14px;text-decoration:none;color:var(--mute)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:24px;margin:0 0 10px}
+ol.steps{padding-left:1.2em;margin:0}
+ol.steps li{margin-bottom:10px}
+ul.ctl{padding-left:1.2em;margin:0}
+ul.ctl li{margin-bottom:8px}
+.gal{display:grid;gap:28px}
+.use{border-left:4px solid var(--hot);padding:4px 0 4px 18px;font-size:18px;max-width:44em}
+.others{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:14px}
+.other{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.other b{display:block;font:600 20px "Space Grotesk",sans-serif;margin:2px 0 4px}
+.other .muted{font-size:14px}
+</style>
+</head>
+<body>
+<header class="nav"><a class="me" href="index.html">Garrett Haefele</a>
+<nav><a href="index.html#view">My view</a><a href="index.html#projects">Projects</a><a href="index.html#about">About</a><a href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a><a href="mailto:garretthaefele@gmail.com">Email</a></nav></header>
+
+<section class="band" style="padding-top:clamp(20px,3vw,40px)"><div class="wrap">
+  <a class="back" href="index.html#projects">← All projects</a>
+  <div class="top" style="margin-top:12px">
+    <div>
+      <p class="tags"><span class="tag ai">AI</span></p>
+      <h1>Contract-to-Cash</h1>
+      <p class="lede">Usage billing, invoices, AR and collections for an ad marketplace, with an AI agent that reads new contracts and a person who approves them.</p>
+      <div class="stats"><div><b>455</b><span>invoices generated</span></div><div><b>$28.2M</b><span>billed, 12 months</span></div><div><b>$884K</b><span>past due surfaced</span></div><div><b>6 / 6</b><span>billing controls pass</span></div></div>
+      <div class="btns"><a class="btn pri" href="demo/contract-to-cash/index.html">Open the live dashboard</a><a class="btn" href="files/Sample_Invoice_Halden_Sep2026.pdf">Sample invoice (PDF)</a><a class="btn" href="files/AR_Ledger_2026-12-07.xlsx">AR ledger (Excel)</a><a class="btn" href="https://github.com/garretthaefele/contract-to-cash">Code on GitHub</a></div>
+    </div>
+    <figure><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/c2c-overview.jpg" alt="The live dashboard: AR aging, DSO trend and monthly billings, headed by the finding." loading="lazy"></div><figcaption>The live dashboard: AR aging, DSO trend and monthly billings, headed by the finding.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+  <div><h2>The problem</h2><p>Marketplaces that bill on usage with minimum commitments usually run billing out of spreadsheets. Contract terms get keyed in by hand, minimum shortfalls (true-ups) are easy to miss, and collections depend on someone remembering to chase.</p><p>I wanted to show the whole order-to-cash loop running on its own, with a person approving only the decisions that need judgment.</p></div>
+  <div><h2>How it works</h2><ol class="steps"><li><b>Contract agent.</b> Reads each new order form, pulls the billing terms (rate tiers, monthly minimum, ramp month, payment terms) and quotes the exact sentence each came from. Nothing loads without approval.</li><li><b>Billing in SQL.</b> Turns 25,885 daily campaign events into monthly invoices: tiered cost per selection, then a minimum-commitment true-up on its own line.</li><li><b>PDF invoices.</b> One per advertiser per month, with usage by campaign and the true-up math shown.</li><li><b>AR and DSO.</b> Applies cash, ages every invoice, and computes DSO by advertiser. An Excel ledger recalculates from any as-of date.</li><li><b>Collections.</b> Drafts the payment email for any past-due invoice in five tones, from friendly reminder to final notice, with the amount and days late filled in.</li></ol></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="gal"><figure><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/c2c-advertisers.jpg" alt="Every advertiser, sorted largest first, with true-ups and AR status." loading="lazy"></div><figcaption>Every advertiser, sorted largest first, with true-ups and AR status.</figcaption></figure><figure><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/c2c-collections.jpg" alt="Collections: pick a past-due invoice and a tone, get a ready-to-send draft." loading="lazy"></div><figcaption>Collections: pick a past-due invoice and a tone, get a ready-to-send draft.</figcaption></figure><figure><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/c2c-agent.jpg" alt="Contract agent: a quarterly minimum the system can&#x27;t bill is blocked for a person, not guessed." loading="lazy"></div><figcaption>Contract agent: a quarterly minimum the system can&#x27;t bill is blocked for a person, not guessed.</figcaption></figure></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+  <div><h2>Controls built in</h2><ul class="ctl"><li>Usage billed is re-priced independently from the raw events and must tie.</li><li>Every active contract-month gets exactly one invoice; usage without an approved contract is held and flagged.</li><li>Every term the agent extracts must cite a quote found word for word in the contract.</li><li>If a contract mentions a minimum and none was extracted, approval is blocked. This control exists because an early test run missed one.</li></ul></div>
+  <div><h2>At your company</h2><p class="use">Point the billing SQL at your usage tables, keep the control layer, and the agent becomes the intake for every new order form. The collections drafts and aging view work on any AR ledger.</p><p class="muted" style="margin-top:18px">Built with Python · DuckDB (SQL) · Claude API · ReportLab · openpyxl · HTML/JS. Synthetic data; I designed the logic and controls, AI wrote the code.</p></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>More projects</h2><div class="others"><a class="other" href="variance-engine.html"><p class="tags"><span class="tag ai">AI</span><span class="tag">Corporate FP&amp;A</span></p><b>Month-End Variance Engine</b><span class="muted">GL and budget exports in, a reconciled flux report out, with AI-drafted variance commentary for the analyst to review.</span></a><a class="other" href="headcount-reconciler.html"><p class="tags"><span class="tag">Corporate FP&amp;A</span></p><b>Headcount Reconciler</b><span class="muted">HRIS roster against the approved plan by position ID, explaining the personnel variance seat by seat.</span></a></div>
+</div></section>
+<footer class="band deep" style="padding-block:28px"><div class="wrap">
+<span>Garrett Haefele · Corte Madera, CA · <a href="mailto:garretthaefele@gmail.com">garretthaefele@gmail.com</a> · <a href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a></span>
+<span class="muted">All projects use synthetic data. I design the logic and controls; AI writes the code.</span>
+</div></footer>
+</body>
+</html>

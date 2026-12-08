@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Month-End Variance Engine · Garrett Haefele</title>
+<meta name="claude:search" content="Case study page for Month-End Variance Engine, a finance automation project: GL and budget exports in, a reconciled flux report out, with AI-drafted variance commentary for the analyst to review. It shows the problem, how the tool works, screenshots, the controls built in, and links to a live demo or sample output and the code.">
+<meta name="description" content="GL and budget exports in, a reconciled flux report out, with AI-drafted variance commentary for the analyst to review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,52px);align-items:start}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.top h1{font-size:clamp(32px,4vw,50px);margin:6px 0 14px;text-wrap:balance}
+.top .lede{font-size:18px}
+.back{font-size:14px;text-decoration:none;color:var(--mute)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:24px;margin:0 0 10px}
+ol.steps{padding-left:1.2em;margin:0}
+ol.steps li{margin-bottom:10px}
+ul.ctl{padding-left:1.2em;margin:0}
+ul.ctl li{margin-bottom:8px}
+.gal{display:grid;gap:28px}
+.use{border-left:4px solid var(--hot);padding:4px 0 4px 18px;font-size:18px;max-width:44em}
+.others{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:14px}
+.other{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.other b{display:block;font:600 20px "Space Grotesk",sans-serif;margin:2px 0 4px}
+.other .muted{font-size:14px}
+</style>
+</head>
+<body>
+<header class="nav"><a class="me" href="index.html">Garrett Haefele</a>
+<nav><a href="index.html#view">My view</a><a href="index.html#projects">Projects</a><a href="index.html#about">About</a><a href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a><a href="mailto:garretthaefele@gmail.com">Email</a></nav></header>
+
+<section class="band" style="padding-top:clamp(20px,3vw,40px)"><div class="wrap">
+  <a class="back" href="index.html#projects">← All projects</a>
+  <div class="top" style="margin-top:12px">
+    <div>
+      <p class="tags"><span class="tag ai">AI</span><span class="tag">Corporate FP&amp;A</span></p>
+      <h1>Month-End Variance Engine</h1>
+      <p class="lede">GL and budget exports in, a reconciled flux report out, with AI-drafted variance commentary for the analyst to review.</p>
+      <div class="stats"><div><b>2,635</b><span>GL lines reconciled</span></div><div><b>12</b><span>variances flagged</span></div><div><b>3 / 3</b><span>tie-outs pass</span></div><div><b>~3 sec</b><span>end-to-end run</span></div></div>
+      <div class="btns"><a class="btn pri" href="files/Flux_Report_2026-09.xlsx">Sample flux report (Excel)</a><a class="btn" href="https://github.com/garretthaefele/variance-engine">Code on GitHub</a></div>
+    </div>
+    <figure><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/ve-summary.jpg" alt="Summary tab: company P&amp;L vs. budget and the flagged variances, every figure a live formula." loading="lazy"></div><figcaption>Summary tab: company P&amp;L vs. budget and the flagged variances, every figure a live formula.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+  <div><h2>The problem</h2><p>Monthly flux commentary is the most repetitive part of close: pull the GL and budget, map accounts, find what moved, chase owners for the why, then write it up.</p><p>The engine does the mechanical part and drafts the words, so the analyst&#x27;s time goes to the conversations behind the numbers.</p></div>
+  <div><h2>How it works</h2><ol class="steps"><li><b>Ingest.</b> Reads a NetSuite-style GL export (title rows, debit/credit columns) and an Adaptive-style budget export as they come out of the systems.</li><li><b>Map and reconcile.</b> Maps accounts to the reporting hierarchy and re-reads the raw files to tie line counts and dollars.</li><li><b>Flag.</b> Applies a materiality rule ($ and %, configurable) month-to-date and year-to-date, and marks likely timing items.</li><li><b>Draft commentary.</b> Claude writes one or two sentences per flagged line from the numbers and the analyst&#x27;s driver notes, and never invents a driver.</li><li><b>Report.</b> A formatted Excel flux pack with reviewer sign-off columns.</li></ol></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="gal"><figure><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/ve-detail.jpg" alt="Flux detail: department by reporting line, with flags, driver notes, draft commentary and status." loading="lazy"></div><figcaption>Flux detail: department by reporting line, with flags, driver notes, draft commentary and status.</figcaption></figure></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+  <div><h2>Controls built in</h2><ul class="ctl"><li>Independent tie-outs to the source files; the report must read PASS before it goes out.</li><li>An unmapped GL account is caught and shown on its own line instead of disappearing.</li><li>Lines with no driver note come back marked &#x27;needs analyst input&#x27;, not filled in.</li></ul></div>
+  <div><h2>At your company</h2><p class="use">Swap the CSVs for your GL and budget exports and keep the thresholds you already use. The commentary step cuts drafting time; the review step stays with your team.</p><p class="muted" style="margin-top:18px">Built with Python · pandas · Claude API · openpyxl. Synthetic data; I designed the logic and controls, AI wrote the code.</p></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>More projects</h2><div class="others"><a class="other" href="contract-to-cash.html"><p class="tags"><span class="tag ai">AI</span></p><b>Contract-to-Cash</b><span class="muted">Usage billing, invoices, AR and collections for an ad marketplace, with an AI agent that reads new contracts and a person who approves them.</span></a><a class="other" href="headcount-reconciler.html"><p class="tags"><span class="tag">Corporate FP&amp;A</span></p><b>Headcount Reconciler</b><span class="muted">HRIS roster against the approved plan by position ID, explaining the personnel variance seat by seat.</span></a></div>
+</div></section>
+<footer class="band deep" style="padding-block:28px"><div class="wrap">
+<span>Garrett Haefele · Corte Madera, CA · <a href="mailto:garretthaefele@gmail.com">garretthaefele@gmail.com</a> · <a href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a></span>
+<span class="muted">All projects use synthetic data. I design the logic and controls; AI writes the code.</span>
+</div></footer>
+</body>
+</html>
