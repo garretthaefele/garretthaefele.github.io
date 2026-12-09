@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equity Burn & SBC Model</title>
+<meta name="description" content="Equity burn, dilution and stock-based compensation model for a fictional pre-IPO software company: gross and net burn against a guardrail, the grants that drive it, forfeitures, and SBC expense with the double-trigger RSU catch-up at IPO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#17150f);--panel:light-dark(#fffdf8,#221f17);--ink:light-dark(#1d1b16,#efe9dc);--mute:light-dark(#5f594c,#b3ab99);--rule:light-dark(#ddd6c6,#3a3528);
+--a:light-dark(#0f6b6b,#4fb3ad);--b:light-dark(#8fc2bc,#2f6e69);--c:light-dark(#8a4a7d,#c98bbb);--band:light-dark(#e3efe0,#24331f);--bad:light-dark(#b3261e,#ff8a80);--warn:light-dark(#8a5a00,#f2c14e);--ok:light-dark(#2e7d32,#81c784)}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+.band{padding:clamp(16px,3vw,32px) max(4vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.co{font-weight:600;font-size:14px;margin:0}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.12;margin:6px 0 8px;max-width:44ch;text-wrap:balance}
+.sample{font-size:13px;color:var(--mute);margin:6px 0 0}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:clamp(14px,2vw,22px);margin-top:16px}
+.panel h2{font-size:20px;margin:0 0 2px;line-height:1.2}.sub{font-size:13.5px;color:var(--mute);margin:0 0 14px;max-width:90ch}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.card>span{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
+.card b{display:block;font:600 clamp(22px,2.2vw,28px)/1.15 "Space Grotesk",sans-serif;margin-top:4px}
+.card small{display:block;font-size:12.5px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{font-weight:600;color:var(--mute);font-size:12.5px;border-bottom:2px solid var(--ink)}
+tr.t td{font-weight:700;border-top:1px solid var(--ink)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.p-over{background:light-dark(#fde2df,#4a1f1b);color:var(--bad)}.p-goal{background:light-dark(#fff1cc,#3d3214);color:var(--warn)}
+.p-ok{background:light-dark(#dff0dc,#1f3520);color:var(--ok)}.p-low{background:light-dark(#e2ecf7,#1d2a3a);color:light-dark(#1f4e8c,#90b4e8)}
+.key{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:0 0 8px;flex-wrap:wrap}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg text{font:12px Inter,sans-serif;fill:var(--mute)}svg .v{fill:var(--ink);font-weight:600}
+.hb{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) 7rem;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.hb .tr{height:18px;position:relative}.hb .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--a)}
+.hb .n{text-align:right;font-variant-numeric:tabular-nums}.hb.c .tr i{background:var(--c)}
+.note{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.cmp td,.cmp th{white-space:normal;text-align:left;vertical-align:top}
+.dl{display:inline-block;margin-top:12px;padding:9px 16px;border-radius:8px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:9}
+</style>
+</head>
+<body><a href="../../equity-burn.html" style="display:block;padding:8px 16px;font:600 14px Inter,sans-serif;background:#1d1b16;color:#fff;text-decoration:none">← Back to the case study</a>
+<div class="band"><div class="wrap">
+<p class="co">Larkline · equity burn and stock comp, FY2026 plan</p>
+<h1 id="h1"></h1>
+<p class="sample">Synthetic data. Larkline is a fictional pre-IPO software company of about 900 people, planning an IPO in mid-2027. Burn = shares granted ÷ fully diluted shares at the start of the year.</p>
+<div class="cards" id="cards"></div>
+
+<div class="panel" id="burn">
+<h2>Burn rate vs. the guardrail</h2>
+<p class="sub">Gross burn counts every share granted; net burn subtracts forfeitures. The shaded band is the pre-IPO guardrail, the line is the goal.</p>
+<div class="two">
+<div><div class="key"><span><i style="background:var(--a)"></i>Gross burn</span><span><i style="background:var(--b)"></i>Net burn</span><span><i style="background:var(--band);border:1px solid var(--ok)"></i>Pre-IPO band</span></div><svg id="burnChart" viewBox="0 0 520 280" width="100%" role="img" aria-label="Gross and net burn by year against the guardrail band"></svg></div>
+<div><table id="burnTbl"></table></div>
+</div>
+</div>
+
+<div class="panel" id="drv">
+<h2>Where 2026's shares go</h2>
+<p class="sub" id="drvSub"></p>
+<div class="two">
+<div><h3 style="font-size:15px;margin:0 0 6px">By driver (shares, and % of FD shares)</h3><div id="drvBars"></div></div>
+<div><h3 style="font-size:15px;margin:0 0 6px">The 10 largest grants</h3><div id="topBars"></div></div>
+</div>
+<p class="note">Options take about twice the shares per dollar of grant value (one option is worth ~half a share), so the option-heavy executive grants burn the most. Review the Director+ offer list with Talent Acquisition every week.</p>
+</div>
+
+<div class="panel" id="forf">
+<h2>Forfeitures: why you plan on gross</h2>
+<p class="sub" id="forfSub"></p>
+<div class="two">
+<table id="sensTbl"></table>
+<div class="note" style="margin:0" id="forfNote"></div>
+</div>
+</div>
+
+<div class="panel" id="sbc">
+<h2>Stock comp expense, and the RSU catch-up at IPO</h2>
+<p class="sub" id="sbcSub"></p>
+<div class="key"><span><i style="background:var(--a)"></i>Option expense (booked monthly)</span><span><i style="background:var(--c)"></i>RSU expense (booked at the IPO and after)</span><span><i style="background:transparent;border-top:3px dashed var(--c);border-radius:0;height:0;width:18px;vertical-align:3px"></i>Unrecognized RSU expense (off the P&amp;L)</span></div>
+<svg id="sbcChart" viewBox="0 0 1100 320" width="100%" role="img" aria-label="Monthly SBC expense and unrecognized RSU expense, Jan 2026 to Dec 2027"></svg>
+<div class="two" style="margin-top:14px">
+<table id="ebTbl"></table>
+<div class="note" style="margin:0">Adjusted EBITDA (non-GAAP) adds stock comp back, so it doesn't move at the IPO. EBITDA calculated from GAAP net income includes stock comp and takes the full catch-up in the IPO month. Show both, reconciled, in every board deck and S-1 model.</div>
+</div>
+</div>
+
+<div class="panel" id="cmp">
+<h2>Options vs. RSUs</h2>
+<table class="cmp"><thead><tr><th></th><th>Stock options</th><th>RSUs (double-trigger, pre-IPO)</th></tr></thead><tbody>
+<tr><td><b>What the employee gets</b></td><td>The right to buy a share at the strike price (the 409A on the grant date). Worth only the growth above it.</td><td>A share, delivered once both triggers are met. Worth the full share value.</td></tr>
+<tr><td><b>Shares per $ of value</b></td><td>About 2 per $1 of RSU value (one option ≈ half a share here).</td><td>1 per share: less burn per dollar.</td></tr>
+<tr><td><b>Employee tax</b></td><td>Nothing at grant. ISOs: no regular tax at exercise (AMT can apply); NSOs: ordinary income on the spread at exercise.</td><td>Ordinary income when shares are delivered. The liquidity trigger keeps that from happening before employees can sell.</td></tr>
+<tr><td><b>Expense (ASC 718)</b></td><td>Grant-date Black-Scholes value, straight-line over vesting from the grant date. Later 409As don't change it.</td><td>Grant-date 409A value, but nothing is booked until the liquidity event is probable (usually when it happens); then a cumulative catch-up.</td></tr>
+<tr><td><b>Forfeitures</b></td><td colspan="2">Policy election: estimate them up front, or record them as they happen. This model estimates.</td></tr>
+<tr><td><b>Who gets what here</b></td><td>Director and up, as part of the mix (Director 30%, VP 50%, C-level 75% of value).</td><td>Everyone; L1 to L4 get RSUs only.</td></tr>
+</tbody></table>
+<a class="dl" href="Equity_Burn_SBC_Model.xlsx">Download the model (Excel)</a>
+</div>
+</div></div>
+<div id="tip"></div>
+<script>
+const D={"years":[{"y":2024,"gross":7050000,"forf":1350000,"net":5700000,"fd":300000000,"gb":0.0235,"nb":0.019,"nh":4550000,"pro":620000,"ref":1380000,"spe":500000,"overhang":0.12365063788027478,"out_eoy":37800000},{"y":2025,"gross":5730000,"forf":2150000,"net":3580000,"fd":311000000,"gb":0.01842443729903537,"nb":0.011511254019292604,"nh":3420000,"pro":600000,"ref":1310000,"spe":400000,"overhang":0.1280437408608303,"out_eoy":40280000},{"y":2026,"gross":8055069.944022365,"forf":1912501.1215378528,"net":6142568.822484512,"fd":320000000,"gb":0.02517209357506989,"nb":0.0191955275702641,"nh":4685320.5705887815,"pro":423386.5914786967,"ref":1472678.5714285714,"spe":1473684.2105263157,"overhang":0.13865889689210922,"out_eoy":45222568.822484516}],"band":{"stage":"Pre-IPO","lo":0.015,"hi":0.025,"goal":0.02},"drivers":[{"n":"New hires, L1 to L5 (~160 people)","sh":1271918.5094229626,"pct":0.003974745341946758},{"n":"Director and VP new hires (12 people)","sh":1840368.3533006506,"pct":0.005751151104064533},{"n":"CFO hire","sh":1573033.7078651683,"pct":0.004915730337078651},{"n":"CEO retention grant","sh":1473684.2105263157,"pct":0.004605263157894736},{"n":"Refresh grants","sh":1472678.5714285714,"pct":0.004602120535714286},{"n":"Promotion grants","sh":423386.5914786967,"pct":0.0013230830983709271}],"top10":[{"role":"Chief Financial Officer (IPO readiness)","level":"C-level","m":"Apr","val":8000000,"rsu":0.25,"sh":1573033.7078651683,"share":0.19528492226594635},{"role":"CEO retention grant","level":"C-level","m":"Jul","val":7000000,"rsu":0.0,"sh":1473684.2105263157,"share":0.18295113770178134},{"role":"VP Sales","level":"VP","m":"Feb","val":1800000,"rsu":0.5,"sh":321428.5714285714,"share":0.039903883350771184},{"role":"VP Engineering","level":"VP","m":"May","val":1800000,"rsu":0.5,"sh":303370.7865168539,"share":0.037662092151289656},{"role":"VP Marketing","level":"VP","m":"Aug","val":1800000,"rsu":0.5,"sh":284210.5263157895,"share":0.03528343369962926},{"role":"VP Product","level":"VP","m":"Oct","val":1800000,"rsu":0.5,"sh":267326.7326732673,"share":0.03318738813331465},{"role":"Director, Enterprise Sales","level":"Director","m":"Mar","val":600000,"rsu":0.7,"sh":92857.14285714287,"share":0.011527788523556121},{"role":"Director, Platform Eng","level":"Director","m":"Apr","val":600000,"rsu":0.7,"sh":87640.44943820225,"share":0.010880159954817012},{"role":"Director, Data","level":"Director","m":"Jun","val":600000,"rsu":0.7,"sh":87640.44943820225,"share":0.010880159954817012},{"role":"Director, Security","level":"Director","m":"Jul","val":600000,"rsu":0.7,"sh":82105.26315789475,"share":0.010192991957670676}],"top10share":0.5677539576935933,"clev":0.37823605996772763,"ex_clev":0.015651100080096503,"sens":[{"n":0,"forf":1552501.1215378528,"net":6502568.822484512,"nb":0.0203205275702641},{"n":1,"forf":1912501.1215378528,"net":6142568.822484512,"nb":0.0191955275702641},{"n":2,"forf":2272501.121537853,"net":5782568.822484512,"nb":0.0180705275702641},{"n":3,"forf":2632501.121537853,"net":5422568.822484512,"nb":0.016945527570264098}],"per_vp":360000.0,"sbc":[{"m":"Jan 26","o":1850550.0,"rec":0,"unrec":43611368.75,"earn":2611368.75},{"m":"Feb 26","o":1867691.6666666667,"rec":0,"unrec":46251938.541666664,"earn":2640569.7916666665},{"m":"Mar 26","o":1906443.75,"rec":0,"unrec":49102591.14583333,"earn":2850652.6041666665},{"m":"Apr 26","o":2020568.75,"rec":0,"unrec":52013151.041666664,"earn":2910559.8958333335},{"m":"May 26","o":2037893.75,"rec":0,"unrec":54956701.5625,"earn":2943550.5208333335},{"m":"Jun 26","o":2042018.75,"rec":0,"unrec":57924742.708333336,"earn":2968041.1458333335},{"m":"Jul 26","o":2174477.0833333335,"rec":0,"unrec":60917274.47916667,"earn":2992531.7708333335},{"m":"Aug 26","o":2191802.0833333335,"rec":0,"unrec":63942796.87500001,"earn":3025522.3958333335},{"m":"Sep 26","o":2198402.0833333335,"rec":0,"unrec":67021453.12500001,"earn":3078656.25},{"m":"Oct 26","o":2219027.0833333335,"rec":0,"unrec":70140537.5,"earn":3119084.375},{"m":"Nov 26","o":2223060.4166666665,"rec":0,"unrec":73282217.70833333,"earn":3141680.2083333335},{"m":"Dec 26","o":2227002.0833333335,"rec":0,"unrec":76444598.95833333,"earn":3162381.25},{"m":"Jan 27","o":1727552.0833333333,"rec":0,"unrec":79068348.95833333,"earn":2623750.0},{"m":"Feb 27","o":1744693.75,"rec":0,"unrec":81721300.0,"earn":2652951.0416666665},{"m":"Mar 27","o":1783445.8333333333,"rec":0,"unrec":84584333.85416667,"earn":2863033.8541666665},{"m":"Apr 27","o":1787570.8333333333,"rec":0,"unrec":87471858.33333334,"earn":2887524.4791666665},{"m":"May 27","o":1804895.8333333333,"rec":0,"unrec":90392373.43750001,"earn":2920515.1041666665},{"m":"Jun 27","o":1809020.8333333333,"rec":93337379.16666669,"unrec":0,"earn":2945005.729166667},{"m":"Jul 27","o":1813145.8333333335,"rec":2969496.354166667,"unrec":0,"earn":2969496.354166667},{"m":"Aug 27","o":1830470.8333333335,"rec":3002486.979166667,"unrec":0,"earn":3002486.979166667},{"m":"Sep 27","o":1837070.8333333335,"rec":3055620.833333333,"unrec":0,"earn":3055620.833333333},{"m":"Oct 27","o":1857695.8333333335,"rec":3096048.958333333,"unrec":0,"earn":3096048.958333333},{"m":"Nov 27","o":1861729.1666666665,"rec":3118644.791666667,"unrec":0,"earn":3118644.791666667},{"m":"Dec 27","o":1865670.8333333335,"rec":3139345.833333333,"unrec":0,"earn":3139345.833333333}],"annual":{"2026":{"opt":24958937.5,"rsu":0,"sbc":24958937.5,"adj":14000000,"gaap":-10958937.5,"rev":185000000,"pct":0.13491317567567568,"unrec_eoy":76444598.95833333},"2027":{"opt":21722962.5,"rsu":111719022.91666669,"sbc":133441985.41666669,"adj":32000000,"gaap":-101441985.41666669,"rev":240000000,"pct":0.5560082725694445,"unrec_eoy":0}},"liq":"Jun 2027"};
+const $=s=>document.querySelector(s);
+const pct=(x,d=2)=>(x*100).toFixed(d)+'%';
+const M=x=>(x/1e6).toFixed(2)+'M';
+const usd=x=>(x<0?'−':'')+'$'+(Math.abs(x)/1e6).toFixed(1)+'M';
+const st=(x,b)=>x>b.hi?['Over band','p-over']:x>b.goal?['Above goal','p-goal']:x<b.lo?['Below band','p-low']:['Within goal','p-ok'];
+const pill=(x,b)=>{const [t,c]=st(x,b);return `<span class="pill ${c}">${t}</span>`};
+const B=D.band, Y=D.years, y26=Y[2], A=D.annual;
+const tip=$('#tip');function tipOn(e,t){tip.textContent=t;tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px';tip.style.opacity=1}
+function tipOff(){tip.style.opacity=0}
+document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-t]');t?tipOn(e,t.dataset.t):tipOff()});
+const catchup=D.sbc.reduce((a,r)=>Math.max(a,r.rec),0);
+$('#h1').textContent=`2026 gross burn of ${pct(y26.gb)} breaks the ${pct(B.hi,1)} pre-IPO ceiling. Two C-level grants are ${Math.round(D.clev*100)}% of it.`;
+$('#cards').innerHTML=[
+ ['Gross burn, 2026F',pct(y26.gb),`band ${pct(B.lo,1)} to ${pct(B.hi,1)} · ${pill(y26.gb,B)}`],
+ ['Net burn, 2026F',pct(y26.nb),`goal ${pct(B.goal,1)} · ${pill(y26.nb,B)}`],
+ ['Top 10 grants, share of gross',Math.round(D.top10share*100)+'%','14 Director+ grants: 61% of shares'],
+ [`RSU catch-up at IPO (${D.liq})`,usd(catchup),`${usd(A['2026'].unrec_eoy)} unrecognized at end of 2026`]
+].map(([a,b,c])=>`<div class="card"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+
+// burn chart
+(function(){const W=520,H=280,l=44,r=10,t=14,bt=40,max=0.03,sy=v=>t+(H-t-bt)*(1-v/max);let s='';
+ s+=`<rect x="${l}" y="${sy(B.hi)}" width="${W-l-r}" height="${sy(B.lo)-sy(B.hi)}" fill="var(--band)"/>`;
+ for(let v=0;v<=max+1e-9;v+=0.005){s+=`<line x1="${l}" x2="${W-r}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--rule)" stroke-width="${v?0.5:1}"/><text x="${l-6}" y="${sy(v)+4}" text-anchor="end">${(v*100).toFixed(1)}%</text>`}
+ s+=`<line x1="${l}" x2="${W-r}" y1="${sy(B.goal)}" y2="${sy(B.goal)}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="5 4"/><text x="${l+6}" y="${sy(B.goal)-5}" style="fill:var(--ok)">goal ${pct(B.goal,1)}</text>`;
+ const gw=(W-l-r)/3,bw=46;
+ Y.forEach((y,i)=>{const cx=l+gw*i+gw/2;[[y.gb,'var(--a)','Gross'],[y.nb,'var(--b)','Net']].forEach(([v,c,n],j)=>{const x=cx-bw-1+j*(bw+2);
+  s+=`<path d="M${x},${sy(0)}V${sy(v)+4}q0,-4 4,-4h${bw-8}q4,0 4,4V${sy(0)}z" fill="${c}" data-t="${n} burn ${y.y}${y.y==2026?'F':'A'}: ${pct(v)}"/><text class="v" x="${x+bw/2}" y="${sy(v)-5}" text-anchor="middle">${pct(v)}</text>`});
+  s+=`<text x="${cx}" y="${H-bt+18}" text-anchor="middle" class="v">${y.y}${y.y==2026?'F':'A'}</text>`});
+ $('#burnChart').innerHTML=s})();
+$('#burnTbl').innerHTML=`<thead><tr><th>Shares (M)</th>${Y.map(y=>`<th>${y.y}${y.y==2026?'F':'A'}</th>`).join('')}</tr></thead><tbody>`+
+ [['New hire','nh'],['Promotion','pro'],['Refresh','ref'],['Special C-level','spe']].map(([n,k])=>`<tr><td>${n}</td>${Y.map(y=>`<td>${M(y[k])}</td>`).join('')}</tr>`).join('')+
+ `<tr class="t"><td>Gross grants</td>${Y.map(y=>`<td>${M(y.gross)}</td>`).join('')}</tr><tr><td>Less: forfeited</td>${Y.map(y=>`<td>(${M(y.forf)})</td>`).join('')}</tr>`+
+ `<tr class="t"><td>Net grants</td>${Y.map(y=>`<td>${M(y.net)}</td>`).join('')}</tr><tr><td>FD shares, start of year</td>${Y.map(y=>`<td>${(y.fd/1e6).toFixed(0)}M</td>`).join('')}</tr>`+
+ `<tr><td><b>Gross burn</b></td>${Y.map(y=>`<td><b>${pct(y.gb)}</b><br>${pill(y.gb,B)}</td>`).join('')}</tr><tr><td><b>Net burn</b></td>${Y.map(y=>`<td><b>${pct(y.nb)}</b><br>${pill(y.nb,B)}</td>`).join('')}</tr>`+
+ `<tr><td>Overhang, year end</td>${Y.map(y=>`<td>${pct(y.overhang,1)}</td>`).join('')}</tr></tbody>`;
+
+// drivers
+const dmax=Math.max(...D.drivers.map(d=>d.sh));
+$('#drvSub').textContent=`${M(y26.gross)} shares gross. The ~160 hires at L1 to L5 use ${M(D.drivers[0].sh)}; 14 Director+ grants use ${M(D.drivers[1].sh+D.drivers[2].sh+D.drivers[3].sh)}. Without the CFO hire and CEO retention grant, gross burn would be ${pct(D.ex_clev)}.`;
+$('#drvBars').innerHTML=D.drivers.map((d,i)=>`<div class="hb${i>=1&&i<=3?' c':''}" data-t="${d.n}: ${M(d.sh)} shares, ${pct(d.pct)} of FD shares"><span>${d.n}</span><span class="tr"><i style="width:${d.sh/dmax*100}%"></i></span><span class="n">${M(d.sh)} · ${pct(d.pct)}</span></div>`).join('');
+const tmax=D.top10[0].sh;
+$('#topBars').innerHTML=D.top10.map(t=>`<div class="hb c" data-t="${t.role}: $${(t.val/1e6).toFixed(1)}M value, ${Math.round(t.rsu*100)}% RSU, granted ${t.m}"><span>${t.role.replace(' (IPO readiness)','')}</span><span class="tr"><i style="width:${t.sh/tmax*100}%"></i></span><span class="n">${t.sh>=1e6?M(t.sh):(t.sh/1e3).toFixed(0)+'K'} · ${Math.round(t.share*100)}%</span></div>`).join('');
+
+// forfeitures
+const s=D.sens, base=s[1];
+$('#forfSub').textContent=`2026F forfeitures of ${M(y26.forf)} assume about one VP leaves. Each VP who leaves returns about ${M(D.per_vp)} unvested shares, ${pct(D.per_vp/y26.fd)} of net burn.`;
+$('#sensTbl').innerHTML=`<thead><tr><th>VP+ leavers in 2026</th><th>Forfeitures</th><th>Net burn</th><th>vs. guardrail</th></tr></thead><tbody>`+
+ s.map(x=>`<tr${x.n==1?' style="background:var(--band)"':''}><td>${x.n}${x.n==1?' (plan)':''}</td><td>${M(x.forf)}</td><td><b>${pct(x.nb)}</b></td><td>${pill(x.nb,B)}</td></tr>`).join('')+`</tbody>`;
+$('#forfNote').innerHTML=`In 2025, two VP exits took net burn down to <b>${pct(Y[1].nb)}</b>, below the band, while gross burn was ${pct(Y[1].gb)}. That looked like discipline, but it was turnover. If no VP leaves in 2026, net burn is <b>${pct(s[0].nb)}</b>, above the goal. Approve grants against gross burn; explain net burn after the fact.`;
+
+// sbc chart
+(function(){const W=1100,H=320,l=58,r=12,t=16,bt=34,n=D.sbc.length,max=100e6,sy=v=>t+(H-t-bt)*(1-Math.min(v,max)/max),bw=(W-l-r)/n;let s='';
+ for(let v=0;v<=max;v+=20e6)s+=`<line x1="${l}" x2="${W-r}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--rule)" stroke-width="${v?0.5:1}"/><text x="${l-6}" y="${sy(v)+4}" text-anchor="end">$${v/1e6}M</text>`;
+ D.sbc.forEach((m,i)=>{const x=l+i*bw+3,w=bw-6,o=m.o,rr=m.rec;
+  s+=`<rect x="${x}" y="${sy(o)}" width="${w}" height="${sy(0)-sy(o)}" fill="var(--a)" data-t="${m.m}: options ${usd(o)}"/>`;
+  if(rr>0)s+=`<rect x="${x}" y="${sy(o+rr)}" width="${w}" height="${sy(o)-sy(o+rr)-2}" rx="3" fill="var(--c)" data-t="${m.m}: RSUs ${usd(rr)}${rr>20e6?' (catch-up)':''}"/>`;
+  if(rr>20e6)s+=`<text class="v" x="${x+w/2}" y="${sy(o+rr)-6}" text-anchor="middle">${usd(rr)} RSU catch-up at the IPO, ${m.m}</text>`;
+  if(i%3==0)s+=`<text x="${x+w/2}" y="${H-bt+16}" text-anchor="middle">${m.m}</text>`});
+ const pts=D.sbc.map((m,i)=>`${l+i*bw+bw/2},${sy(m.unrec)}`);
+ s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--c)" stroke-width="2" stroke-dasharray="6 4"/>`;
+ D.sbc.forEach((m,i)=>s+=`<circle cx="${l+i*bw+bw/2}" cy="${sy(m.unrec)}" r="7" fill="transparent" data-t="${m.m}: unrecognized RSU expense ${usd(m.unrec)}"/>`);
+ const k=11;s+=`<text class="v" x="${l+k*bw+bw/2}" y="${sy(D.sbc[k].unrec)-16}" text-anchor="end">${usd(D.sbc[k].unrec)} unrecognized, Dec 26</text>`;
+ $('#sbcChart').innerHTML=s})();
+$('#sbcSub').textContent=`Options hit the P&L every month from the grant date. Double-trigger RSUs build up off the P&L, ${usd(A['2026'].unrec_eoy)} by the end of 2026, and land all at once at the IPO in ${D.liq}.`;
+$('#ebTbl').innerHTML=`<thead><tr><th></th><th>2026</th><th>2027</th></tr></thead><tbody>
+<tr><td>Revenue</td><td>${usd(A['2026'].rev)}</td><td>${usd(A['2027'].rev)}</td></tr>
+<tr><td><b>Adjusted EBITDA</b> (adds back SBC)</td><td><b>${usd(A['2026'].adj)}</b></td><td><b>${usd(A['2027'].adj)}</b></td></tr>
+<tr><td>Less: stock comp</td><td>(${usd(A['2026'].sbc)})</td><td>(${usd(A['2027'].sbc)})</td></tr>
+<tr class="t"><td>EBITDA (GAAP, SBC included)</td><td>${usd(A['2026'].gaap)}</td><td>${usd(A['2027'].gaap)}</td></tr>
+<tr><td>Stock comp % of revenue</td><td>${pct(A['2026'].pct,1)}</td><td>${pct(A['2027'].pct,1)}</td></tr></tbody>`;
+</script>
+</body>
+</html>

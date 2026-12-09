@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing Spend Guardrails</title>
+<meta name="description" content="Marketing spend guardrails for a fictional marketplace: reported vs. incremental vs. marginal ROAS by channel, budget zones, diminishing returns, and CLV to CAC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* VOICE work: a finance partner's monthly marketing budget review, exact and opinionated
+   IDEA the guardrail sheet a CFO brings to the marketing review, made live so the room can move the assumptions
+   PICTURE three ROAS numbers per channel on one ruler, then the zone table, the spend curve, and lifetime value
+   COLOUR ice ground, deep ink; grey for reported, blue for incremental, hot pink for marginal (the one that decides)
+   TYPE Space Grotesk for figures and headings, Inter for text */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0b3040);--ink:light-dark(#06222e,#e4f3f8);--mute:light-dark(#4b6470,#93b3c0);--rule:light-dark(#c7dde5,#1c4a5c);--hot:light-dark(#d4125f,#ff4f93);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--rep:light-dark(#7d939d,#8aa6b2);--ok:light-dark(#007a14,#3fcf5a);--warn:light-dark(#9a5b00,#f2b13a);--bad:light-dark(#b8282a,#ff7676)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px;margin-top:16px}
+.panel h2{font-size:20px;margin:0 0 2px;line-height:1.2}
+.sub{font-size:13px;color:var(--mute);margin:0 0 12px}
+.muted{color:var(--mute)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+.co{font-weight:600;font-size:14px;margin:0}
+h1{font-size:clamp(26px,3.4vw,42px);line-height:1.08;margin:6px 0 8px;text-wrap:balance;max-width:34ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));margin-top:16px;border-top:1px solid var(--rule)}
+.kpi{padding:12px 14px 4px 0}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi b{display:block;font:600 clamp(22px,2.4vw,30px)/1.15 "Space Grotesk",sans-serif;white-space:nowrap}
+.kpi small{font-size:13px;color:var(--mute)}
+.kpi.hot b{color:var(--hot)}
+.sample{font-size:13px;color:var(--mute);margin:10px 0 0}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px 24px;align-items:end}
+.ctrl label{display:block;font-size:13px;color:var(--mute)}
+.ctrl label b{color:var(--ink);font:600 18px "Space Grotesk",sans-serif;margin-left:6px}
+input[type=range]{width:100%;accent-color:var(--hot);height:28px}
+.tg{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.tg b{font:600 18px "Space Grotesk",sans-serif}
+.btn{height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);font-weight:600;font-size:14px;cursor:pointer}
+.key{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:0 0 8px;flex-wrap:wrap;align-items:center}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.key .ln{width:16px;height:0;border-radius:0;border-top:2px dashed var(--ink)}
+.ladder{display:grid;gap:4px}
+.lrow{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.ltrack{position:relative;height:30px;border-bottom:1px solid var(--rule)}
+.ltrack .mk{position:absolute;top:8px;width:14px;height:14px;border-radius:50%;margin-left:-7px;border:2px solid var(--panel);cursor:default}
+.ltrack .rep{background:var(--panel);border:2.5px solid var(--rep);width:15px;height:15px;top:7px}
+.ltrack .inc{background:var(--s1)}
+.ltrack .mar{background:var(--hot);width:16px;height:16px;top:7px;margin-left:-8px}
+.ltrack .sp{position:absolute;top:14px;height:2px;background:color-mix(in srgb,var(--mute) 45%,transparent)}
+.vline{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--ink);opacity:.7;pointer-events:none}
+.vline.tgt{border-left:2px solid var(--ok);opacity:1}
+.laxis{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:12px;font-size:12px;color:var(--mute)}
+.laxis div{position:relative;height:18px}
+.laxis span{position:absolute;transform:translateX(-50%)}
+.lwrap{position:relative}
+.lwrap .lines{position:absolute;left:calc(11rem + 12px);right:0;top:0;bottom:18px;pointer-events:none}
+@media(max-width:600px){.lrow,.laxis{grid-template-columns:6.5rem minmax(0,1fr)}.lwrap .lines{left:calc(6.5rem + 12px)}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:600;font-size:13px;color:var(--mute);text-align:right;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:bottom;line-height:1.25}
+th.l,td.l{text-align:left}
+td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr.sel{background:color-mix(in srgb,var(--hot) 7%,transparent)}
+tbody tr{cursor:pointer}
+td.name{white-space:normal;min-width:10em}
+td.name small{display:block;color:var(--mute);font-size:12px;line-height:1.35;max-width:30em}
+td input[type=range]{width:90px;vertical-align:middle;height:22px}
+.inc-v{display:inline-block;width:3em;text-align:right}
+tfoot td{font-weight:600;border-top:2px solid var(--ink);border-bottom:0}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:10px;border:1.5px solid currentColor;white-space:nowrap}
+.z-Scale{color:var(--ok)}.z-Hold{color:var(--warn)}.z-Cut{color:var(--s2)}.z-Pause{color:var(--bad)}.z-Test{color:var(--s1)}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+.b{font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;height:280px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:12px Inter,sans-serif;fill:var(--mute)}
+.fig .lbl{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+select{height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 10px;font-size:15px}
+.mix{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:8rem minmax(0,1fr) 5.5rem;gap:10px;align-items:center;font-size:13px}
+.mbars{display:grid;gap:2px}
+.mbars i{display:block;height:9px;border-radius:0 3px 3px 0}
+.mrow .d{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;z-index:50;display:none;max-width:280px;line-height:1.4}
+.note{font-size:13px;color:var(--mute)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:14px 24px;font-size:14px}
+.how b{display:block;font:600 16px "Space Grotesk",sans-serif}
+.dl{display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:8px;background:var(--hot);color:#fff;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body><a href="../../marketing-guardrails.html" style="display:block;padding:8px 16px;font:600 14px Inter,sans-serif;background:#0f1f33;color:#fff;text-decoration:none">← Back to the case study</a>
+<div class="tip" id="tip" role="status"></div>
+<header class="band" style="padding-bottom:6px"><div class="wrap">
+  <p class="co" id="co"></p>
+  <h1 id="finding"></h1>
+  <div class="kpis" id="kpis"></div>
+  <p class="sample">Sample data: Cadence Lessons, a two-sided marketplace matching students with local music and tutoring teachers, and every figure here are fictional, generated for this demo. Revenue is net revenue (the marketplace's take), counted over each customer's first 12 months.</p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+
+<section class="panel" aria-labelledby="h-ctrl">
+  <h2 id="h-ctrl">Assumptions</h2>
+  <p class="sub">Move these and every number on the page recalculates. Targets come from contribution margin, not a rule of thumb.</p>
+  <div class="ctrl">
+    <div><label for="cm">Contribution margin <b id="cmv"></b></label><input type="range" id="cm" min="40" max="85" step="1"></div>
+    <div><label for="cu">Scale cushion over break-even <b id="cuv"></b></label><input type="range" id="cu" min="100" max="170" step="5"></div>
+    <div><label for="st">Largest monthly budget move <b id="stv"></b></label><input type="range" id="st" min="10" max="50" step="5"></div>
+    <div class="tg" id="tg"></div>
+  </div>
+  <div style="margin-top:10px"><button class="btn" id="reset">Reset to base case</button></div>
+</section>
+
+<section class="panel" aria-labelledby="h-lad">
+  <h2 id="h-lad"></h2>
+  <p class="sub">Each channel on one ROAS ruler. Reported is what the ad platform claims; incremental keeps only customers the ad caused; marginal is what the next dollar returns. Budgets move on marginal.</p>
+  <div class="key"><span><i style="border:2.5px solid var(--rep);background:var(--panel)"></i>Reported</span><span><i style="background:var(--s1)"></i>Incremental</span><span><i style="background:var(--hot)"></i>Marginal (decides)</span><span><i class="ln"></i>Break-even</span><span><i class="ln" style="border-top:2px solid var(--ok)"></i>Scale target</span></div>
+  <div class="lwrap"><div class="ladder" id="ladder"></div><div class="lines" id="llines"></div><div class="laxis"><i></i><div id="laxis"></div></div></div>
+</section>
+
+<section class="panel" aria-labelledby="h-tab">
+  <h2 id="h-tab">Channel guardrails: next month's budget</h2>
+  <p class="sub">Incrementality is the biggest assumption: drag it per channel. Click a row to see its spend curve below.</p>
+  <div class="scroll"><table>
+    <thead><tr><th class="l">Channel</th><th>Spend this month</th><th>Reported ROAS</th><th>Incrementality</th><th>Incremental ROAS</th><th>Marginal ROAS</th><th class="l">Zone</th><th>Next month</th><th>Change</th></tr></thead>
+    <tbody id="tb"></tbody><tfoot id="tf"></tfoot>
+  </table></div>
+</section>
+
+<div class="grid2">
+<section class="panel" aria-labelledby="h-curve">
+  <h2 id="h-curve"></h2>
+  <p class="sub" id="curveSub"></p>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><label for="pick" class="note">Channel</label><select id="pick"></select></div>
+  <div class="key"><span><i style="background:var(--s1)"></i>Average incremental ROAS</span><span><i style="background:var(--hot)"></i>Marginal ROAS</span><span><i class="ln"></i>Break-even</span></div>
+  <div class="fig" id="curve"></div>
+</section>
+<section class="panel" aria-labelledby="h-mix">
+  <h2 id="h-mix"></h2>
+  <p class="sub">Monthly budget by channel, this month vs. next.</p>
+  <div class="key"><span><i style="background:var(--rep);border-radius:2px"></i>This month</span><span><i style="background:var(--s1);border-radius:2px"></i>Next month</span></div>
+  <div class="mix" id="mix"></div>
+</section>
+</div>
+
+<section class="panel" aria-labelledby="h-clv">
+  <h2 id="h-clv"></h2>
+  <p class="sub">Lifetime contribution per customer ÷ acquisition cost. The arrow runs from CLV:CAC on platform-reported customers to CLV:CAC on incremental customers only.</p>
+  <div class="key"><span><i style="border:2.5px solid var(--rep);background:var(--panel)"></i>On reported CAC</span><span><i style="background:var(--s1)"></i>On incremental CAC</span><span><i class="ln" style="border-top:2px solid var(--ok)"></i>3:1 target</span></div>
+  <div class="lwrap"><div class="ladder" id="clv"></div><div class="lines" id="clines"></div><div class="laxis"><i></i><div id="caxis"></div></div></div>
+  <div class="scroll" style="margin-top:14px"><table>
+    <thead><tr><th class="l">Channel</th><th>CLV (lifetime contribution)</th><th>Reported CAC</th><th>Incremental CAC</th><th>CLV:CAC reported</th><th>CLV:CAC incremental</th><th>Payback (incremental)</th></tr></thead>
+    <tbody id="ctb"></tbody>
+  </table></div>
+</section>
+
+<section class="panel" aria-labelledby="h-flat">
+  <h2 id="h-flat"></h2>
+  <p class="sub">"Scale anything above 3x reported ROAS" is a common shortcut. Here's where it disagrees with the guardrail.</p>
+  <div class="scroll"><table>
+    <thead><tr><th class="l">Channel</th><th>Reported ROAS</th><th class="l">Flat 3x rule</th><th class="l">Guardrail</th><th class="l">Why they differ</th></tr></thead>
+    <tbody id="ftb"></tbody>
+  </table></div>
+</section>
+
+<section class="panel" aria-labelledby="h-how">
+  <h2 id="h-how">How the guardrail works</h2>
+  <div class="how" style="margin-top:10px">
+    <div><b>Targets from margin</b>Break-even ROAS = 1 ÷ contribution margin. Scale target = break-even × cushion. A 3x rule only fits a business with a 33% margin.</div>
+    <div><b>Three ROAS numbers</b>Reported × incrementality = incremental. Incremental × marginal factor = marginal: the next dollar, after diminishing returns.</div>
+    <div><b>Zones</b>Scale above target, hold between break-even and target, cut below break-even, pause well below. Tests keep a fixed budget.</div>
+    <div><b>Moves</b>Budgets step toward the spend where the next dollar breaks even, capped each month so every move can be read before the next.</div>
+    <div><b>Lifetime check</b>A channel that scales should also clear 3:1 CLV to incremental CAC and pay back inside a year.</div>
+    <div><b>Workbook</b>Every number here is a live formula in the Excel model, with a Checks tab.<br><a class="dl" style="margin-top:8px" href="Marketing_Spend_Guardrails.xlsx" download>Download the model</a></div>
+  </div>
+</section>
+
+</div></main>
+
+<script>
+const DATA = {"company": "Cadence Lessons, Inc.", "inputs": {"contribution_margin": 0.65, "cushion": 1.35, "pause_ratio": 0.7, "max_step": 0.25, "min_spend": 25000, "clv_months": 48, "clv_cac_target": 3.0, "payback_target": 12}, "flat_rule": 3.0, "channels": [{"name": "Paid search, non-brand", "short": "Non-brand search", "why": "High intent and expensive bids. Strong incrementality: they were looking for lessons, not for us.", "spend": 350000, "customers": 3181, "m": 38, "r": 0.91, "inc": 0.85, "b": 0.6, "floor": 0, "test": false}, {"name": "Paid search, brand", "short": "Brand search", "why": "Cheap clicks and a huge reported ROAS, but they already typed our name. Keep a floor to defend against competitor bids.", "spend": 60000, "customers": 1328, "m": 40, "r": 0.92, "inc": 0.15, "b": 0.5, "floor": 15000, "test": false}, {"name": "Paid social (prospecting)", "short": "Paid social", "why": "Interrupts people who weren't shopping. Costly per customer, but it creates demand search can't.", "spend": 180000, "customers": 2111, "m": 30, "r": 0.88, "inc": 0.75, "b": 0.7, "floor": 0, "test": false}, {"name": "Retargeting (display and social)", "short": "Retargeting", "why": "They already visited. Reported ROAS is high because the ad takes credit for a decision already made.", "spend": 70000, "customers": 1162, "m": 36, "r": 0.91, "inc": 0.2, "b": 0.6, "floor": 0, "test": false}, {"name": "Partnerships (schools, employers)", "short": "Partnerships", "why": "New audiences at a contracted cost, not a bidding war. Scales with deals, not bids.", "spend": 90000, "customers": 688, "m": 42, "r": 0.95, "inc": 0.9, "b": 0.8, "floor": 0, "test": false}, {"name": "Referral program", "short": "Referrals", "why": "Students invite friends for a credit. Mostly new customers, and they retain well.", "spend": 40000, "customers": 392, "m": 40, "r": 0.95, "inc": 0.8, "b": 0.75, "floor": 0, "test": false}, {"name": "Lifecycle email and SMS", "short": "Lifecycle", "why": "Reactivates lapsed students. Most would come back anyway; only the lift counts.", "spend": 25000, "customers": 859, "m": 34, "r": 0.89, "inc": 0.3, "b": 0.7, "floor": 0, "test": false}, {"name": "Creator sponsorships (test)", "short": "Creators", "why": "New channel. Fixed test budget until there's enough data to judge.", "spend": 20000, "customers": 143, "m": 30, "r": 0.88, "inc": 0.7, "b": 0.9, "floor": 20000, "test": true}], "ref": {"total": {"spend": 835000, "next": 620000.0, "reported_rev": 2696436.92858866, "inc_rev": 1643882.7120754172, "inc_rev_next": 1437894.8823886581, "contrib": 233523.76284902124, "contrib_next": 314631.6735526278}, "zones": ["Cut", "Pause", "Cut", "Pause", "Scale", "Scale", "Hold", "Test"], "next": [262500.0, 15000, 135000.0, 0, 112500.0, 50000.0, 25000, 20000]}};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd = v => (v < 0 ? '−' : '') + '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
+const k = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1e6 ? s + '$' + (a / 1e6).toFixed(2) + 'M' : a >= 1e3 ? s + '$' + Math.round(a / 1e3) + 'K' : s + '$' + Math.round(a); };
+const x2 = v => v.toFixed(2) + 'x';
+const pct = v => Math.round(v * 100) + '%';
+const sgn = v => (v > 0 ? '+' : '');
+const S = { cm: DATA.inputs.contribution_margin, cu: DATA.inputs.cushion, st: DATA.inputs.max_step, inc: DATA.channels.map(c => c.inc), sel: 0 };
+const BASE = JSON.parse(JSON.stringify(S));
+const tip = $('#tip');
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = 'block'; const r = tip.getBoundingClientRect(); let x = e.clientX + 14, y = e.clientY + 14; if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14; tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+
+function calc() {
+  const I = DATA.inputs, cm = S.cm, be = 1 / cm, target = be * S.cu, pause = be * I.pause_ratio;
+  const ch = DATA.channels.map((c, i) => {
+    const inc = S.inc[i];
+    const r12 = c.m * (1 - c.r ** 12) / (1 - c.r);
+    const repRev = c.customers * r12, rep = repRev / c.spend, incR = rep * inc, mar = incR * c.b;
+    const sStar = c.spend * (mar / be) ** (1 / (1 - c.b));
+    let zone, next;
+    if (c.test || c.spend < I.min_spend) { zone = 'Test'; next = c.spend; }
+    else if (mar >= target) { zone = 'Scale'; next = Math.min(sStar, c.spend * (1 + S.st)); }
+    else if (mar >= be) { zone = 'Hold'; next = c.spend; }
+    else if (mar >= pause) { zone = 'Cut'; next = Math.max(sStar, c.spend * (1 - S.st)); }
+    else { zone = 'Pause'; next = c.floor; }
+    const incRev = repRev * inc, incRevNext = next > 0 ? incRev * (next / c.spend) ** c.b : 0;
+    const clv = c.m * cm * (1 - c.r ** I.clv_months) / (1 - c.r);
+    const repCac = c.spend / c.customers, incCac = repCac / inc;
+    const arg = 1 - incCac * (1 - c.r) / (c.m * cm);
+    const payback = arg > 0 ? Math.log(arg) / Math.log(c.r) : null;
+    const flat = rep >= DATA.flat_rule ? 'Scale' : 'Hold or cut';
+    return { ...c, inc, r12, repRev, rep, incR, mar, sStar, zone, next, incRev, incRevNext, clv, repCac, incCac, clvRep: clv / repCac, clvInc: clv / incCac, payback, flat };
+  });
+  const sum = f => ch.reduce((a, c) => a + f(c), 0);
+  const T = { spend: sum(c => c.spend), next: sum(c => c.next), repRev: sum(c => c.repRev), incRev: sum(c => c.incRev), incRevNext: sum(c => c.incRevNext) };
+  T.contrib = T.incRev * cm - T.spend; T.contribNext = T.incRevNext * cm - T.next;
+  return { be, target, pause, ch, T };
+}
+
+function render() {
+  const M = calc(), { be, target, ch, T } = M;
+  $('#cm').value = Math.round(S.cm * 100); $('#cmv').textContent = pct(S.cm);
+  $('#cu').value = Math.round(S.cu * 100); $('#cuv').textContent = S.cu.toFixed(2) + 'x';
+  $('#st').value = Math.round(S.st * 100); $('#stv').textContent = '±' + pct(S.st);
+  $('#tg').innerHTML = `<span>Break-even <b>${x2(be)}</b></span><span>Scale target <b>${x2(target)}</b></span><span>Pause below <b>${x2(M.pause)}</b></span>`;
+  $('#co').textContent = DATA.company + ' · Demand marketing guardrails · Monthly review';
+  const cutCh = ch.filter(c => c.next < c.spend).sort((a, b) => (a.next - a.spend) - (b.next - b.spend)).map(c => c.short.toLowerCase());
+  const scaleCh = ch.filter(c => c.zone === 'Scale').map(c => c.short.toLowerCase());
+  const gain = T.contribNext - T.contrib, moved = T.next - T.spend;
+  const list = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+  $('#finding').textContent = moved < 0
+    ? `Moving ${k(-moved)} out of ${list(cutCh.slice(0, 3))}${scaleCh.length ? ' and into ' + list(scaleCh) : ''} adds ${k(gain)} of incremental contribution a month`
+    : `The guardrails add ${k(moved)} to ${list(scaleCh)}, worth ${k(gain)} of incremental contribution a month`;
+  const blendInc = ch.reduce((a, c) => a + c.incRev, 0) / T.spend;
+  $('#kpis').innerHTML = [
+    ['Spend this month', k(T.spend), `${ch.length} channels`],
+    ["Next month's budget", k(T.next), `${sgn(moved)}${k(moved)} (${moved < 0 ? '−' : '+'}${Math.abs(Math.round(moved / T.spend * 100))}%)`],
+    ['Reported ROAS, blended', x2(T.repRev / T.spend), `${x2(blendInc)} incremental`],
+    ['Incremental contribution', k(T.contrib) + ' → ' + k(T.contribNext), 'per month, 12-month view'],
+    ['Contribution gained', sgn(gain) + k(gain), `${Math.round(gain / Math.abs(T.contrib) * 100)}% more on ${moved < 0 ? 'less' : 'more'} spend`, 'hot'],
+  ].map(([l, v, s, c]) => `<div class="kpi ${c || ''}"><span>${l}</span><b>${v}</b><small>${s}</small></div>`).join('');
+
+  // ROAS ladder
+  const max = Math.ceil(Math.max(...ch.map(c => c.rep)) + 0.5), P = v => Math.min(100, v / max * 100);
+  const wrong = ch.filter(c => c.rep >= target && c.mar < be).map(c => c.short.toLowerCase());
+  $('#h-lad').textContent = wrong.length ? `Reported ROAS flatters ${list(wrong)}: their next dollar loses money` : 'Reported vs. incremental vs. marginal ROAS';
+  $('#ladder').innerHTML = ch.map((c, i) => `<div class="lrow"><span>${esc(c.short)}</span><div class="ltrack" data-i="${i}">
+      <i class="sp" style="left:${P(Math.min(c.mar, c.rep))}%;width:${P(Math.abs(c.rep - c.mar))}%"></i>
+      <i class="mk rep" style="left:${P(c.rep)}%" data-t="rep"></i><i class="mk inc" style="left:${P(c.incR)}%" data-t="inc"></i><i class="mk mar" style="left:${P(c.mar)}%" data-t="mar"></i></div></div>`).join('');
+  $('#llines').innerHTML = `<i class="vline" style="left:${P(be)}%"></i><i class="vline tgt" style="left:${P(target)}%"></i>`;
+  $('#laxis').innerHTML = Array.from({ length: max + 1 }, (_, v) => `<span style="left:${P(v)}%">${v}x</span>`).join('');
+
+  // table
+  if (!$('#tb').children.length) $('#tb').innerHTML = ch.map((c, i) => `<tr data-i="${i}">
+    <td class="l name"><b>${esc(c.name)}</b><small>${esc(c.why)}</small></td>
+    <td>${usd(c.spend)}</td><td>${x2(c.rep)}</td>
+    <td><input type="range" min="5" max="100" step="5" data-inc="${i}" aria-label="Incrementality, ${esc(c.short)}"> <span class="inc-v"></span></td>
+    <td class="c-inc"></td><td class="b c-mar"></td><td class="l c-zone"></td><td class="b c-next"></td><td class="c-chg"></td></tr>`).join('');
+  [...$('#tb').children].forEach((tr, i) => {
+    const c = ch[i], q = s => tr.querySelector(s);
+    tr.classList.toggle('sel', i === S.sel);
+    const rg = q('input'); if (+rg.value !== Math.round(c.inc * 100)) rg.value = Math.round(c.inc * 100);
+    q('.inc-v').textContent = pct(c.inc); q('.c-inc').textContent = x2(c.incR); q('.c-mar').textContent = x2(c.mar);
+    q('.c-zone').innerHTML = `<span class="chip z-${c.zone}">${c.zone}</span>`; q('.c-next').textContent = usd(c.next);
+    const d = c.next - c.spend, g = q('.c-chg'); g.className = 'c-chg ' + (d > 0 ? 'up' : d < 0 ? 'dn' : ''); g.textContent = d === 0 ? '–' : sgn(d) + usd(d);
+  });
+  $('#tf').innerHTML = `<tr><td class="l">Total</td><td>${usd(T.spend)}</td><td>${x2(T.repRev / T.spend)}</td><td></td><td>${x2(blendInc)}</td><td></td><td></td><td>${usd(T.next)}</td><td class="${moved < 0 ? 'dn' : 'up'}">${sgn(moved)}${usd(moved)}</td></tr>`;
+
+  curve(M); mix(M); clv(M); flat(M);
+}
+
+function curve(M) {
+  const c = M.ch[S.sel], el = $('#curve'), W = el.clientWidth, H = el.clientHeight;
+  if (W < 120 || H < 80) return;
+  $('#pick').value = S.sel;
+  const kk = c.incRev / c.spend ** c.b, avg = s => kk * s ** c.b / s, mar = s => c.b * avg(s);
+  const xmax = Math.max(c.spend * 2, Math.min(c.sStar * 1.15, c.spend * 3), c.next * 1.1);
+  const xs = Array.from({ length: 60 }, (_, i) => xmax * (i + 1) / 60);
+  const ymax = Math.ceil(Math.min(Math.max(avg(xs[2]), M.target * 1.3), 12));
+  const m = { l: 44, r: 16, t: 10, b: 30 }, X = s => m.l + s / xmax * (W - m.l - m.r), Y = v => m.t + (1 - Math.min(v, ymax) / ymax) * (H - m.t - m.b);
+  const path = f => xs.map((s, i) => (i ? 'L' : 'M') + X(s).toFixed(1) + ',' + Y(f(s)).toFixed(1)).join('');
+  const ticks = Array.from({ length: 5 }, (_, i) => xmax * i / 4);
+  const yt = Array.from({ length: ymax + 1 }, (_, i) => i).filter(v => ymax <= 6 || v % 2 === 0);
+  const mk = (s, lab, col) => `<line x1="${X(s)}" x2="${X(s)}" y1="${m.t}" y2="${H - m.b}" stroke="${col}" stroke-width="1.5" stroke-dasharray="3 3"/><text class="lbl" x="${X(s) + 4}" y="${m.t + 12}">${lab}</text>`;
+  el.innerHTML = `<svg role="img" aria-label="Spend curve for ${esc(c.name)}">
+    ${yt.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v}x</text>`).join('')}
+    ${ticks.map(s => `<text x="${X(s)}" y="${H - 8}" text-anchor="middle">${k(s)}</text>`).join('')}
+    <line x1="${m.l}" x2="${W - m.r}" y1="${Y(M.be)}" y2="${Y(M.be)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4"/>
+    ${mk(c.spend, 'Now ' + k(c.spend), 'var(--mute)')}
+    ${c.next !== c.spend && c.next > 0 ? `<line x1="${X(c.next)}" x2="${X(c.next)}" y1="${m.t + 18}" y2="${H - m.b}" stroke="var(--hot)" stroke-width="1.5" stroke-dasharray="3 3"/><text class="lbl" x="${X(c.next) + 4}" y="${m.t + 30}">Next ${k(c.next)}</text>` : ''}
+    <path d="${path(avg)}" fill="none" stroke="var(--s1)" stroke-width="2"/>
+    <path d="${path(mar)}" fill="none" stroke="var(--hot)" stroke-width="2"/>
+    ${c.sStar <= xmax ? `<circle cx="${X(c.sStar)}" cy="${Y(M.be)}" r="5" fill="var(--hot)" stroke="var(--panel)" stroke-width="2"/>` : ''}
+    <line id="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink)" stroke-width="1" visibility="hidden"/>
+    <rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" id="hit"/>
+  </svg>`;
+  const svg = el.querySelector('svg'), hit = el.querySelector('#hit'), xh = el.querySelector('#xh');
+  hit.addEventListener('pointermove', e => {
+    const r = svg.getBoundingClientRect(), s = Math.max(xmax / 60, (e.clientX - r.left - m.l) / (W - m.l - m.r) * xmax);
+    xh.setAttribute('x1', X(s)); xh.setAttribute('x2', X(s)); xh.setAttribute('visibility', 'visible');
+    showTip(e, `<b>${k(s)}</b> a month<br>Average incremental ROAS ${x2(avg(s))}<br>Marginal ROAS ${x2(mar(s))}${mar(s) < M.be ? '<br>Next dollar loses money' : ''}`);
+  });
+  hit.addEventListener('pointerleave', () => { xh.setAttribute('visibility', 'hidden'); hideTip(); });
+  $('#h-curve').textContent = c.sStar < c.spend ? `${c.short}: the last ${k(c.spend - c.sStar)} spends past break-even` : c.zone === 'Test' ? `${c.short}: still a test` : `${c.short}: room to grow up to ${k(c.sStar)}`;
+  $('#curveSub').textContent = `Marginal ROAS falls faster than the average. The dot marks the spend where the next dollar breaks even (${k(c.sStar)}).`;
+}
+
+function mix(M) {
+  const max = Math.max(...M.ch.map(c => Math.max(c.spend, c.next)));
+  const moved = M.T.next - M.T.spend;
+  const grow = list2(M.ch.filter(c => c.next > c.spend).map(c => c.short.toLowerCase()));
+  $('#h-mix').textContent = `Budget ${moved < 0 ? 'falls' : 'rises'} ${k(Math.abs(moved))}${grow ? '; ' + grow + ' grow' : ''}`;
+  $('#mix').innerHTML = M.ch.map((c, i) => `<div class="mrow" data-i="${i}"><span>${esc(c.short)}</span><div class="mbars"><i style="width:${c.spend / max * 100}%;background:var(--rep)"></i><i style="width:${Math.max(c.next / max * 100, c.next ? 0.5 : 0)}%;background:var(--s1)"></i></div><span class="d ${c.next > c.spend ? 'up' : c.next < c.spend ? 'dn' : ''}">${c.next === c.spend ? '–' : sgn(c.next - c.spend) + k(c.next - c.spend)}</span></div>`).join('');
+}
+const list2 = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+
+function clv(M) {
+  const t = DATA.inputs.clv_cac_target, max = Math.ceil(Math.max(...M.ch.map(c => c.clvRep)) + 0.5), P = v => Math.min(100, v / max * 100);
+  const passRep = M.ch.filter(c => c.clvRep >= t).length, passInc = M.ch.filter(c => c.clvInc >= t);
+  $('#h-clv').textContent = `${passRep} channels clear 3:1 CLV:CAC on reported customers; only ${passInc.length} do on incremental${passInc.length ? ' (' + list2(passInc.map(c => c.short.toLowerCase())) + ')' : ''}`;
+  $('#clv').innerHTML = M.ch.map((c, i) => `<div class="lrow"><span>${esc(c.short)}</span><div class="ltrack" data-i="${i}" data-k="clv">
+    <i class="sp" style="left:${P(Math.min(c.clvInc, c.clvRep))}%;width:${P(Math.abs(c.clvRep - c.clvInc))}%"></i>
+    <i class="mk rep" style="left:${P(c.clvRep)}%"></i><i class="mk inc" style="left:${P(c.clvInc)}%"></i></div></div>`).join('');
+  $('#clines').innerHTML = `<i class="vline tgt" style="left:${P(t)}%"></i>`;
+  $('#caxis').innerHTML = Array.from({ length: max + 1 }, (_, v) => `<span style="left:${P(v)}%">${v}x</span>`).join('');
+  $('#ctb').innerHTML = M.ch.map(c => `<tr style="cursor:default"><td class="l"><b>${esc(c.short)}</b></td><td>${usd(c.clv)}</td><td>${usd(c.repCac)}</td><td>${usd(c.incCac)}</td><td>${c.clvRep.toFixed(1)}x</td><td class="b ${c.clvInc >= t ? 'up' : 'dn'}">${c.clvInc.toFixed(1)}x</td><td>${c.payback == null ? '<span class="dn b">Never</span>' : c.payback.toFixed(1) + ' mo'}</td></tr>`).join('');
+}
+
+function flat(M) {
+  const why = c => c.zone === 'Test' ? 'Too new to judge either way' : c.flat === 'Scale' && c.mar < M.be ? `Reported ${x2(c.rep)}, but only ${pct(c.inc)} incremental: next dollar returns ${x2(c.mar)}` : c.flat !== 'Scale' && c.zone === 'Scale' ? `Reported looks modest, but ${pct(c.inc)} incremental with room on the curve` : c.flat === 'Scale' && c.zone === 'Hold' ? `Mostly customers who'd come back anyway; hold, don't scale` : 'Same call';
+  const diff = M.ch.filter(c => !(c.flat === c.zone || (c.flat === 'Hold or cut' && (c.zone === 'Hold' || c.zone === 'Cut'))));
+  $('#h-flat').textContent = `A flat 3x rule gets ${diff.length} of ${M.ch.length} channels wrong`;
+  $('#ftb').innerHTML = M.ch.map(c => { const same = !diff.includes(c); return `<tr style="cursor:default"><td class="l"><b>${esc(c.short)}</b></td><td>${x2(c.rep)}</td><td class="l">${c.flat === 'Scale' ? '<span class="chip z-Scale">Scale</span>' : '<span class="chip" style="color:var(--mute)">Hold or cut</span>'}</td><td class="l"><span class="chip z-${c.zone}">${c.zone}</span></td><td class="l ${same ? 'muted' : ''}" style="white-space:normal">${esc(same ? 'Same call' : why(c))}</td></tr>`; }).join('');
+}
+
+// events
+$('#pick').innerHTML = DATA.channels.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join('');
+$('#pick').onchange = e => { S.sel = +e.target.value; render(); };
+$('#cm').oninput = e => { S.cm = e.target.value / 100; render(); };
+$('#cu').oninput = e => { S.cu = e.target.value / 100; render(); };
+$('#st').oninput = e => { S.st = e.target.value / 100; render(); };
+$('#reset').onclick = () => { Object.assign(S, JSON.parse(JSON.stringify(BASE))); render(); };
+$('#tb').addEventListener('input', e => { const i = e.target.dataset.inc; if (i == null) return; S.inc[+i] = e.target.value / 100; render(); });
+$('#tb').addEventListener('click', e => { if (e.target.closest('input')) return; const tr = e.target.closest('tr'); if (tr) { S.sel = +tr.dataset.i; render(); } });
+document.addEventListener('pointerover', e => {
+  const m = e.target.closest('.ltrack .mk'); if (!m) return;
+  const tr = m.parentElement, M = calc(), c = M.ch[+tr.dataset.i];
+  if (tr.dataset.k === 'clv') showTip(e, `<b>${esc(c.short)}</b><br>CLV ${usd(c.clv)}<br>Reported CAC ${usd(c.repCac)} → ${c.clvRep.toFixed(1)}x<br>Incremental CAC ${usd(c.incCac)} → ${c.clvInc.toFixed(1)}x`);
+  else showTip(e, `<b>${esc(c.short)}</b><br>Reported ${x2(c.rep)}<br>Incremental ${x2(c.incR)} (${pct(c.inc)} of customers)<br>Marginal ${x2(c.mar)} → <b>${c.zone}</b>`);
+});
+document.addEventListener('pointerout', e => { if (e.target.closest('.ltrack .mk')) hideTip(); });
+document.addEventListener('pointermove', e => { if (e.target.closest('.ltrack .mk') && tip.style.display === 'block') { const r = tip.getBoundingClientRect(); tip.style.left = Math.min(e.clientX + 14, innerWidth - r.width - 8) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; } });
+document.addEventListener('pointerover', e => { const r = e.target.closest('.mrow'); if (!r) return; const c = calc().ch[+r.dataset.i]; showTip(e, `<b>${esc(c.short)}</b><br>This month ${usd(c.spend)}<br>Next month ${usd(c.next)} (${c.zone})`); });
+document.addEventListener('pointerout', e => { if (e.target.closest('.mrow')) hideTip(); });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => curve(calc()), 120); });
+const list = list2;
+render();
+</script>
+</body>
+</html>

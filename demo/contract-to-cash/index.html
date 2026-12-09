@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contract-to-Cash Dashboard</title>
-<meta name="claude:search" content="A billing and receivables dashboard for a fictional ad marketplace: revenue by advertiser sorted largest to smallest, AR aging now and by month, DSO trend, revenue by segment, monthly billings with minimum-commitment true-ups, and payment terms against actual days to pay. It drafts collection emails for past-due invoices in several tones and runs a contract agent that pulls billing terms from order forms for approval. Also called an AR dashboard, collections workbench or order-to-cash report.">
+<meta name="claude:search" content="A billing and receivables dashboard for a fictional ad marketplace: revenue by advertiser sorted largest to smallest, AR aging now and by month, DSO trend, revenue by segment, monthly billings with minimum-commitment true-ups, and payment terms against actual days to pay. It drafts collection emails for past-due invoices in several tones, runs a contract agent that pulls billing terms from order forms for approval, and has a SQL console for querying the billing and AR tables in the browser. Also called an AR dashboard, collections workbench or order-to-cash report.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
@@ -31,7 +31,7 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body><a href="../../contract-to-cash.html" style="display:block;padding:8px 16px;font:600 14px Inter,sans-serif;background:#0f1f33;color:#fff;text-decoration:none">← Back to the case study</a>
 
 <style>
 .top{padding-bottom:8px}
@@ -53,7 +53,6 @@ button{cursor:pointer}
 .sample{font-size:13px;color:var(--mute);margin:10px 0 0}
 </style>
 <header class="band top"><div class="wrap">
-  <a href="../../contract-to-cash.html" style="font-size:13px;text-decoration:none">← Back to the case study</a>
   <div class="head">
     <div>
       <div class="co" id="co">Kindling Marketplace, Inc. · Accounts receivable</div>
@@ -67,6 +66,7 @@ button{cursor:pointer}
     <a href="#overview" data-v="overview">Overview</a>
     <a href="#collections" data-v="collections">Collections <span class="ct" id="ctPd"></span></a>
     <a href="#contracts" data-v="contracts">Contract agent <span class="ct" id="ctIn"></span></a>
+    <a href="#sql" data-v="sql">SQL</a>
     <a href="#controls" data-v="controls">Controls</a>
   </nav>
 </div></header>
@@ -271,6 +271,46 @@ a{color:var(--s1)}
       <div class="scroll"><table class="ftab"><thead><tr><th class="l">Term</th><th class="l">Value</th><th class="l">Source quote · check</th></tr></thead><tbody id="ftab"></tbody></table></div>
       <div class="actions"><button class="btn pri" id="approve" disabled>Approve and load to billing</button><span class="note" id="apNote"></span></div>
       <div id="preview"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sqlg{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:16px;align-items:start}
+@media(max-width:900px){.sqlg{grid-template-columns:minmax(0,1fr)}}
+.schema details{border-bottom:1px solid var(--rule);padding:6px 0}
+.schema summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center;gap:6px}
+.schema summary span{color:var(--mute);font-weight:400;font-size:12px;margin-left:auto}
+.schema ul{list-style:none;margin:4px 0 6px;padding:0 0 0 4px;font-size:13px}
+.schema li{display:flex;justify-content:space-between;gap:8px;padding:1px 0}
+.schema li i{font-style:normal;color:var(--mute);font-size:12px}
+.samples{display:grid;gap:6px;margin-top:6px}
+.samples button{text-align:left;border:1px solid var(--rule);background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;min-height:40px}
+#sqlEd{width:100%;min-height:170px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:12px;resize:vertical}
+.ask{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ask input{flex:1 1 260px;height:42px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}
+.rbox{max-height:520px;overflow:auto;border:1px solid var(--rule);border-radius:8px;margin-top:10px}
+.rbox table{font-size:13px}
+.rbox th{position:sticky;top:0;background:var(--panel);z-index:1}
+.rbox td.t{text-align:left}
+.sqlerr{color:var(--bad);font-weight:600;white-space:pre-wrap;font-size:14px}
+</style>
+<section class="view" id="v-sql">
+  <div class="sqlg">
+    <div class="panel schema">
+      <h2>Tables</h2>
+      <p class="sub" id="sqlStatus">The database loads when you open this tab.</p>
+      <div id="schema"></div>
+      <h2 style="margin-top:16px;font-size:18px">Sample queries</h2>
+      <div class="samples" id="samples"></div>
+    </div>
+    <div class="panel">
+      <h2>Query the database</h2>
+      <p class="sub">The same tables the billing and AR SQL produce, running in your browser (SQLite). Read-only: SELECT and WITH queries. Ctrl/⌘ + Enter runs.</p>
+      <div class="ask" id="askRow" style="display:none"><input id="askQ" placeholder="Ask in plain English, e.g. which advertisers paid late on Net 30 terms?" aria-label="Ask a question"><button class="btn" id="askBtn">Write SQL with Claude</button></div>
+      <textarea id="sqlEd" spellcheck="false" aria-label="SQL query"></textarea>
+      <div class="actions" style="margin-top:8px"><button class="btn pri" id="runSql">Run query</button><button class="btn" id="copySql">Copy results for Excel</button><span class="note" id="sqlNote"></span></div>
+      <div id="sqlOut"></div>
     </div>
   </div>
 </section>
@@ -767,13 +807,179 @@ function controls() {
   $('#log').innerHTML = ap.length ? ap.map(([f, a]) => `<div>${esc(a.at)} · ${esc(a.name)} · ${esc(f)}</div>`).join('') : 'None yet.';
 }
 
+/* ---------- SQL console ---------- */
+const SQLJS_SRC = window.SQLJS_SRC || 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js';
+const TABLES = ['ar_aging', 'ar_ledger', 'invoices', 'invoice_lines', 'payments', 'contracts', 'accounts', 'campaign_usage', 'usage_events'];
+const SAMPLES = [
+  ['AR aging by advertiser', `SELECT advertiser, segment, ROUND(open_ar) AS open_ar, ROUND(COALESCE(past_due, 0)) AS past_due,
+       max_days_past_due, dso
+FROM ar_aging
+ORDER BY open_ar DESC;`],
+  ['Past-due invoices', `SELECT invoice_id, advertiser, ROUND(open_amount, 2) AS open_amount,
+       due_date, days_past_due, aging_bucket
+FROM ar_ledger
+WHERE days_past_due > 0
+ORDER BY days_past_due DESC;`],
+  ['Terms vs. days to pay', `SELECT CASE WHEN discount_pct IS NOT NULL THEN '2/10 net 30'
+            ELSE 'Net ' || payment_terms_days END            AS terms,
+       COUNT(DISTINCT account_id)                            AS advertisers,
+       ROUND(AVG(days_to_pay), 1)                            AS avg_days_to_pay,
+       ROUND(AVG(days_to_pay - payment_terms_days), 1)       AS days_vs_terms
+FROM ar_ledger
+WHERE days_to_pay IS NOT NULL
+GROUP BY 1
+ORDER BY MIN(payment_terms_days), 1;`],
+  ['Minimum true-ups by month', `SELECT period,
+       SUM(true_up_amount > 0)          AS invoices_with_true_up,
+       ROUND(SUM(true_up_amount))       AS true_up,
+       ROUND(SUM(total_amount))         AS billed
+FROM invoices
+GROUP BY period
+ORDER BY period;`],
+  ['Re-bill November from raw usage', `-- Re-price November from raw usage events and compare to what was invoiced
+WITH u AS (
+  SELECT account_id, SUM(selections) AS selections
+  FROM usage_events
+  WHERE substr(event_date, 1, 7) = '2026-11'
+  GROUP BY account_id
+), priced AS (
+  SELECT c.account_id, u.selections, c.monthly_minimum,
+         CASE WHEN c.tier1_limit IS NULL THEN u.selections * c.cpp_tier1
+              ELSE MIN(u.selections, c.tier1_limit) * c.cpp_tier1
+                 + MAX(u.selections - c.tier1_limit, 0) * c.cpp_tier2 END AS usage_amt
+  FROM contracts c JOIN u USING (account_id)
+)
+SELECT p.account_id, p.selections,
+       ROUND(p.usage_amt, 2)                                AS usage_recalc,
+       ROUND(MAX(p.monthly_minimum - p.usage_amt, 0), 2)    AS true_up_recalc,
+       i.total_amount                                       AS invoiced,
+       ROUND(MAX(p.usage_amt, p.monthly_minimum) - i.total_amount, 2) AS difference
+FROM priced p
+JOIN invoices i ON i.account_id = p.account_id AND i.period = '2026-11'
+ORDER BY invoiced DESC;`],
+  ['Usage with no contract', `SELECT e.account_id, a.advertiser, substr(e.event_date, 1, 7) AS period,
+       SUM(e.selections) AS selections
+FROM usage_events e
+JOIN accounts a USING (account_id)
+LEFT JOIN contracts c USING (account_id)
+WHERE c.contract_id IS NULL
+GROUP BY 1, 2, 3;`],
+  ['Top campaigns', `SELECT a.advertiser, e.campaign_name, SUM(e.selections) AS selections
+FROM usage_events e
+JOIN accounts a USING (account_id)
+GROUP BY 1, 2
+ORDER BY selections DESC
+LIMIT 15;`],
+];
+let sdb = null, sload = null, schema = {}, lastRes = null;
+const loadScript = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+function parseCSV(t) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+async function initDB() {
+  if (sdb) return sdb;
+  if (sload) return sload;
+  sload = (async () => {
+    $('#sqlStatus').textContent = 'Loading the SQL engine…';
+    await loadScript(SQLJS_SRC);
+    const SQL = await window.initSqlJs();
+    const d = new SQL.Database();
+    for (const t of TABLES) {
+      $('#sqlStatus').textContent = `Loading ${t}…`;
+      const rows = parseCSV(await (await fetch(`db/${t}.csv`)).text());
+      const cols = rows.shift();
+      const types = cols.map((_, j) => { let any = false, int = true;
+        for (const r of rows) { const v = r[j]; if (v === '' || v === undefined) continue; any = true; if (!/^-?\d+(\.\d+)?$/.test(v)) return 'TEXT'; if (v.includes('.')) int = false; }
+        return any ? (int ? 'INTEGER' : 'REAL') : 'TEXT'; });
+      d.run(`CREATE TABLE ${t} (${cols.map((c, j) => `"${c}" ${types[j]}`).join(', ')})`);
+      d.run('BEGIN');
+      const st = d.prepare(`INSERT INTO ${t} VALUES (${cols.map(() => '?').join(',')})`);
+      for (const r of rows) { if (r.length !== cols.length) continue; st.run(r.map((v, j) => v === '' ? null : types[j] === 'TEXT' ? v : Number(v))); }
+      st.free(); d.run('COMMIT');
+      schema[t] = { cols, types, n: rows.length };
+    }
+    sdb = d;
+    $('#sqlStatus').textContent = `${TABLES.length} tables loaded. Click a table to see its columns.`;
+    $('#schema').innerHTML = TABLES.map(t => `<details><summary>${esc(t)}<span>${schema[t].n.toLocaleString()} rows</span></summary><ul>${schema[t].cols.map((c, j) => `<li>${esc(c)}<i>${schema[t].types[j].toLowerCase()}</i></li>`).join('')}</ul></details>`).join('');
+    return d;
+  })().catch(e => { sload = null; $('#sqlStatus').textContent = 'The SQL engine couldn\'t load here. Try again in a moment.'; throw e; });
+  return sload;
+}
+function sqlView() {
+  if (!$('#samples').children.length) {
+    $('#samples').innerHTML = SAMPLES.map(([l], k) => `<button data-k="${k}">${esc(l)}</button>`).join('');
+    $('#sqlEd').value = SAMPLES[0][1];
+  }
+  if (sample) $('#askRow').style.display = '';
+  initDB().then(() => { if (!lastRes) runSql(); }).catch(() => {});
+}
+function readOnly(q) {
+  const body = q.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '').trim().replace(/;\s*$/, '');
+  return /^(select|with)\b/i.test(body) && !body.includes(';');
+}
+async function runSql() {
+  const q = $('#sqlEd').value;
+  if (!readOnly(q)) { $('#sqlOut').innerHTML = '<p class="sqlerr">This console is read-only: run one SELECT or WITH query.</p>'; return; }
+  try { await initDB(); } catch { return; }
+  const t0 = performance.now();
+  try {
+    const res = sdb.exec(q), r = res.at(-1);
+    const ms = Math.round(performance.now() - t0);
+    if (!r) { lastRes = { columns: [], values: [] }; $('#sqlOut').innerHTML = '<p class="note">No rows.</p>'; $('#sqlNote').textContent = `${ms} ms`; return; }
+    lastRes = r;
+    const show = r.values.slice(0, 1000);
+    const isNum = r.columns.map((_, j) => show.every(v => v[j] === null || typeof v[j] === 'number'));
+    const fmt = v => v === null ? '<span class="muted">null</span>' : typeof v === 'number' ? (Number.isInteger(v) ? (Math.abs(v) >= 1000 ? v.toLocaleString('en-US') : String(v)) : v.toLocaleString('en-US', { maximumFractionDigits: 2 })) : esc(v);
+    $('#sqlOut').innerHTML = `<div class="rbox"><table><thead><tr>${r.columns.map((c, j) => `<th class="${isNum[j] ? '' : 'l'}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${show.map(v => `<tr style="cursor:default">${v.map((x, j) => `<td class="${isNum[j] ? '' : 't'}">${fmt(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    $('#sqlNote').textContent = `${r.values.length.toLocaleString()} rows${r.values.length > 1000 ? ' (showing 1,000)' : ''} · ${ms} ms`;
+  } catch (e) { lastRes = null; $('#sqlOut').innerHTML = `<p class="sqlerr">${esc(e.message)}</p>`; $('#sqlNote').textContent = ''; }
+}
+$('#samples').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('#sqlEd').value = SAMPLES[+b.dataset.k][1]; runSql(); } });
+$('#runSql').onclick = runSql;
+$('#sqlEd').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); runSql(); } });
+$('#copySql').onclick = async () => {
+  if (!lastRes) return;
+  const tsv = [lastRes.columns.join('\t'), ...lastRes.values.map(v => v.map(x => x ?? '').join('\t'))].join('\n');
+  try { await navigator.clipboard.writeText(tsv); $('#sqlNote').textContent = 'Copied: paste into Excel.'; } catch { $('#sqlNote').textContent = 'Copy was blocked here.'; }
+};
+$('#askBtn').onclick = async () => {
+  const qn = $('#askQ').value.trim(); if (!qn || !sample) return;
+  try { await initDB(); } catch { return; }
+  $('#askBtn').disabled = true; $('#sqlNote').textContent = 'Claude is writing the query…';
+  const sch = TABLES.map(t => `${t}(${schema[t].cols.map((c, j) => c + ' ' + schema[t].types[j]).join(', ')})`).join('\n');
+  const prompt = `Write one SQLite SELECT query (WITH is fine) for this question about an ad marketplace's billing and receivables database.
+Question: ${qn}
+Tables:
+${sch}
+Notes: dates are text 'YYYY-MM-DD'; period is 'YYYY-MM'; money is in dollars; ar_ledger has one row per invoice with open_amount, days_past_due, aging_bucket, days_to_pay; ar_aging has one row per advertiser; discount_pct is set only for 2/10 net 30 accounts. Round money with ROUND(x, 0). Limit to 50 rows unless the question needs more.
+Return only the SQL in a \`\`\`sql block.`;
+  try {
+    const r = await sample(prompt, { modelTier: 'default' });
+    const m = r.text.match(/\`\`\`sql\s*([\s\S]*?)\`\`\`/i);
+    $('#sqlEd').value = (m ? m[1] : r.text).trim();
+    await runSql();
+  } catch (e) { if (e && e.code === 'not_granted') { sample = null; $('#askRow').style.display = 'none'; } $('#sqlNote').textContent = 'Claude couldn\'t write that one; try rephrasing.'; }
+  finally { $('#askBtn').disabled = false; }
+};
+
 /* ---------- routing ---------- */
 function route() {
-  const v = ['overview', 'collections', 'contracts', 'controls'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
+  const v = ['overview', 'collections', 'contracts', 'sql', 'controls'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
   document.querySelectorAll('#tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (v === 'collections') collections();
   if (v === 'contracts') contracts();
+  if (v === 'sql') sqlView();
 }
 addEventListener('hashchange', route);
 
@@ -785,7 +991,7 @@ fetch('data.json').then(r => r.json()).then(d => {
 $('#gen').style.display = 'none'; $('#ext').style.display = 'none';
 (async () => {
   try { sample = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch { sample = null; }
-  if (sample) { $('#gen').style.display = ''; $('#ext').style.display = ''; }
+  if (sample) { $('#gen').style.display = ''; $('#ext').style.display = ''; if (location.hash === '#sql') $('#askRow').style.display = ''; }
   if (D) { if (location.hash === '#contracts') contracts(); }
 })();
 }
