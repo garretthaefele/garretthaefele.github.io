@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Garrett Haefele</title>
-<meta name="claude:search" content="A finance leader&#x27;s portfolio of practical AI projects for FP&amp;A: a contract-to-cash billing and collections tool with an AI contract agent, a month-end variance engine, and a headcount reconciler. Each project has a case study, screenshots, a live demo or sample workbook, and code. Also called a finance portfolio, case studies or AI for FP&amp;A examples.">
+<meta name="claude:search" content="A finance leader&#x27;s FP&amp;A case studies: contract-to-cash with an AI contract agent, marketing spend guardrails, a revenue funnel dashboard, equity burn and stock comp, budget vs. actual, and headcount governance. Each case study has a working model or dashboard on synthetic data. Also called a finance portfolio or AI for FP&amp;A examples.">
 <meta name="description" content="FP&amp;A and strategic finance leader moving FP&amp;A from reporting the news to business partner, using AI to systematize routine work.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -56,47 +56,48 @@ h2{font-size:clamp(26px,3vw,36px);margin:0 0 6px}
 .shift span{font-size:15px;color:#93b3c0}.shift .to span{color:#c9dfe7}
 .shift .arrow{display:flex;align-items:center}
 .scroll{overflow-x:auto}
+.about1{display:grid;grid-template-columns:160px minmax(0,1fr);gap:4px 32px;align-items:start}
+.about1 .me-photo{width:160px;height:160px;border-radius:50%}
+.about1 p:first-child{margin-top:0}
+@media(max-width:640px){.about1{grid-template-columns:minmax(0,1fr)}.about1 .me-photo{width:120px;height:120px}}
+.deep .sub{color:#93b3c0}
+.deep .pc{color:var(--ink)}
+.deep .pc a.btn{color:var(--ink)}.deep .pc a.btn.pri{color:#fff}
+.deep .filters button{border-color:#93b3c0;color:#e4f3f8}
+.deep .filters button span{color:#93b3c0}
+.deep .filters button[aria-pressed=true]{background:#e4f3f8;color:#06222e;border-color:#e4f3f8}
 .about1 p{max-width:44em}
 </style>
 </head>
 <body>
 <header class="nav"><a class="me" href="index.html">Garrett Haefele</a>
-<nav><a href="index.html#view">My view</a><a href="index.html#projects">Models</a><a href="index.html#about">About</a><a href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a><a href="mailto:garretthaefele@gmail.com">Email</a></nav></header>
+<nav><a href="index.html#view">My view</a><a href="index.html#projects">Case studies</a><a href="index.html#about">About</a><a href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a><a href="mailto:garretthaefele@gmail.com">Email</a></nav></header>
 
 <section class="band" style="padding-top:clamp(24px,3vw,48px)"><div class="wrap hero">
   <div>
     <p class="who">FP&amp;A and strategic finance</p>
     <h1>Moving FP&amp;A from reporting the news to driving what happens next.</h1>
-    <p class="lede">I use AI to systematize the time-consuming routines (billing, reconciliations, close reporting) so finance capacity goes to the decisions that move the business. Each model below is a working tool with a live demo or sample output.</p>
-    <div class="btns"><a class="btn pri" href="#projects">See the models</a><a class="btn" href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a><a class="btn" href="mailto:garretthaefele@gmail.com">Email me</a></div>
+    <p class="lede">I use AI to systematize the time-consuming routines (billing, reconciliations, close reporting) so finance capacity goes to the decisions that move the business. Each case study below includes a working model or dashboard you can open.</p>
+    <div class="btns"><a class="btn pri" href="#projects">See the case studies</a><a class="btn" href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a><a class="btn" href="mailto:garretthaefele@gmail.com">Email me</a></div>
   </div>
   <figure><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/c2c-hero.jpg" alt="The live dashboard: the finding, AR aging, DSO trend and past due by month." loading="lazy"></div><figcaption>Contract-to-Cash: The live dashboard: the finding, AR aging, DSO trend and past due by month.</figcaption></figure>
 </div></section>
 
 <section class="band deep" id="view"><div class="wrap">
   <h2>My view of FP&amp;A</h2>
-  <p class="big" style="max-width:40em">Closing the month and explaining the variance is table stakes. The FP&amp;A teams that move a company work inside the business, own the drivers with the people who run it, and change the next decision. AI takes the repetitive work off the team so there's time to do that.</p>
+  <p class="big" style="max-width:40em">Closing the month and explaining the variance is table stakes. The FP&amp;A teams that move a company work inside the business, own the drivers with the people who run it, and change the next decision. AI takes the repetitive work off the team so there's time to do that. The goal: the business sees FP&amp;A as a partner and one more tool in its belt, not a blocker.</p>
   <div class="shift" role="img" aria-label="Reporting the news, arrow, business partner">
-    <div class="from"><b>Reporting the news</b><span>Explains last month · annual budget and variance reports · assembles spreadsheets · sits outside the business</span></div>
+    <div class="from"><b>Reporting the news</b><span>Explains last month · annual budget and variance reports · assembles spreadsheets · sits outside the business · seen as a blocker</span></div>
     <div class="arrow" aria-hidden="true"><svg viewBox="0 0 80 24" width="80" height="24"><path d="M2 12h70M62 3l12 9-12 9" fill="none" stroke="#ff4f93" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <div class="to"><b>Business partner</b><span>Changes the next decision · rolling forecast and operating rhythm · automated, controlled pipelines · embedded with the business</span></div>
+    <div class="to"><b>Business partner</b><span>Changes the next decision · rolling forecast and operating rhythm · automated, controlled pipelines · embedded with the business · the first call when a team wants to move</span></div>
   </div>
 </div></section>
 
-<section class="band"><div class="wrap">
-  <h2>How I use AI in finance</h2>
-  <p class="sub">The question I get most in interviews. The short answer is three levels, and the models below are built to show each one.</p>
-  <div class="ways">
-    <div><p class="n">1 · Assistant</p><h3>Drafts and analysis</h3><p>First drafts of variance commentary, models and executive narrative, reviewed by me.</p></div>
-    <div><p class="n">2 · Automation</p><h3>Recurring close work, end to end</h3><p>Budget vs. actual reporting and headcount reconciliation that run in seconds, with tie-outs built in.</p></div>
-    <div><p class="n">3 · Agent</p><h3>Reads documents, takes action</h3><p>An agent pulls billing terms from contracts; deterministic checks and a person approve before anything is billed.</p></div>
-  </div>
-</div></section>
 
-<section class="band" id="projects" style="padding-top:8px"><div class="wrap">
-  <h2>Models and tools</h2>
+<section class="band deep" id="projects" style="border-top:1px solid #1c4a5c"><div class="wrap">
+  <h2>Case studies</h2>
   <p class="sub">Working models built on synthetic data for fictional companies, so the numbers are realistic and nothing is confidential.</p>
-  <div class="filters" role="group" aria-label="Filter projects"><button data-f="All" aria-pressed="true">All <span>6</span></button><button data-f="AI" aria-pressed="false">AI <span>2</span></button><button data-f="Business Partnering" aria-pressed="false">Business Partnering <span>4</span></button><button data-f="Corporate FP&amp;A" aria-pressed="false">Corporate FP&amp;A <span>4</span></button><button data-f="FP&amp;A Systems" aria-pressed="false">FP&amp;A Systems <span>2</span></button></div>
+  <div class="filters" role="group" aria-label="Filter case studies"><button data-f="All" aria-pressed="true">All <span>6</span></button><button data-f="AI" aria-pressed="false">AI <span>2</span></button><button data-f="Business Partnering" aria-pressed="false">Business Partnering <span>4</span></button><button data-f="Corporate FP&amp;A" aria-pressed="false">Corporate FP&amp;A <span>4</span></button><button data-f="FP&amp;A Systems" aria-pressed="false">FP&amp;A Systems <span>2</span></button></div>
   <div id="plist">
 <article class="pc" data-tags="AI|FP&amp;A Systems">
   <p class="cat">AI</p>
@@ -110,7 +111,7 @@ h2{font-size:clamp(26px,3vw,36px);margin:0 0 6px}
 <article class="pc" data-tags="Business Partnering">
   <p class="cat">Business Partnering</p>
   <h3><a href="marketing-guardrails.html">Marketing Spend Guardrails</a></h3>
-  <a class="shot" href="marketing-guardrails.html" aria-label="Marketing Spend Guardrails case study"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/mg-top.jpg" alt="The live model: the finding, the budget change, and contribution before and after." loading="lazy"></div></a>
+  <a class="shot" href="marketing-guardrails.html" aria-label="Marketing Spend Guardrails case study"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/mg-table.jpg" alt="Channel guardrails: next month&#x27;s budget by channel." loading="lazy"></div></a>
   <p class="tl">Where should next month&#x27;s marketing dollars go? Each channel judged on incremental, marginal return against targets set from margin, then checked against lifetime value.</p>
   <div class="stats"><div><b>+$81K</b><span>monthly contribution, on $215K less spend</span></div><div><b>5 of 8</b><span>channels a flat 3x rule gets wrong</span></div></div>
   <p class="tags"><span class="tag">Business Partnering</span></p>
@@ -119,7 +120,7 @@ h2{font-size:clamp(26px,3vw,36px);margin:0 0 6px}
 <article class="pc" data-tags="Business Partnering|Corporate FP&amp;A">
   <p class="cat">Business Partnering</p>
   <h3><a href="revenue-funnel.html">Revenue Funnel Dashboard</a></h3>
-  <a class="shot" href="revenue-funnel.html" aria-label="Revenue Funnel Dashboard case study"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/rf-top.jpg" alt="The revenue funnel dashboard: every stage against plan." loading="lazy"></div></a>
+  <a class="shot" href="revenue-funnel.html" aria-label="Revenue Funnel Dashboard case study"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/rf-wf.jpg" alt="New ARR, plan to actual, by funnel driver." loading="lazy"></div></a>
   <p class="tl">The company&#x27;s daily revenue pulse: every funnel stage from lead to signed contract and new ARR, against plan, by day, week, month, quarter and year to date.</p>
   <div class="stats"><div><b>−$458K</b><span>new ARR vs. plan YTD, with wins on plan</span></div><div><b>42%</b><span>demo-to-proposal since July vs. 50% plan</span></div></div>
   <p class="tags"><span class="tag">Business Partnering</span><span class="tag">Corporate FP&amp;A</span></p>
@@ -156,10 +157,19 @@ h2{font-size:clamp(26px,3vw,36px);margin:0 0 6px}
 
 <section class="band" id="about" style="border-top:1px solid var(--rule)"><div class="wrap">
   <h2>About</h2>
-  <div class="about1">
+  <div class="about1"><img class="me-photo" src="img/headshot.png" alt="Garrett Haefele" width="160" height="160"><div>
     <p>I'm a finance leader with 15+ years in FP&amp;A and strategic finance across marketplaces, high-growth tech and Fortune 500 retail. My work is planning systems and operating rhythm: annual plans, forecasts, headcount governance, board reporting and the systems behind them.</p>
     <p>My focus now is putting the A back in FP&amp;A: streamlining the time-consuming tasks and routines so the team's capacity goes to analysis and to supporting the business.</p>
     <div class="btns"><a class="btn pri" href="mailto:garretthaefele@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a></div>
+  </div></div>
+</div></section>
+<section class="band" id="ai" style="padding-top:0"><div class="wrap">
+  <h2>How I use AI in finance</h2>
+  <p class="sub">The question I get most in interviews. The short answer is three levels, and the case studies above are built to show each one.</p>
+  <div class="ways">
+    <div><p class="n">1 · Assistant</p><h3>Drafts and analysis</h3><p>First drafts of variance commentary, models and executive narrative, reviewed by me.</p></div>
+    <div><p class="n">2 · Automation</p><h3>Recurring close work, end to end</h3><p>Budget vs. actual reporting and headcount reconciliation that run in seconds, with tie-outs built in.</p></div>
+    <div><p class="n">3 · Agent</p><h3>Reads documents, takes action</h3><p>An agent pulls billing terms from contracts; deterministic checks and a person approve before anything is billed.</p></div>
   </div>
 </div></section>
 <script>
@@ -174,7 +184,24 @@ h2{font-size:clamp(26px,3vw,36px);margin:0 0 6px}
 </script>
 <footer class="band deep" style="padding-block:28px"><div class="wrap">
 <span>Garrett Haefele · Corte Madera, CA · <a href="mailto:garretthaefele@gmail.com">garretthaefele@gmail.com</a> · <a href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a></span>
-<span class="muted">All projects use synthetic data.</span>
+<span class="muted">All case studies use synthetic data.</span>
 </div></footer>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Enlarged image"><button aria-label="Close">×</button><img alt=""><p></p></div>
+<style>
+.zoom{cursor:zoom-in}
+#lb{position:fixed;inset:0;z-index:99;background:rgba(6,34,46,.92);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:auto;padding:56px 3vw 24px;cursor:zoom-out}
+#lb[hidden]{display:none}
+#lb img{max-width:min(1600px,100%);height:auto;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5);background:#fff}
+#lb p{color:#c9dfe7;font-size:14px;margin:12px 0 0;max-width:60em;text-align:center}
+#lb button{position:fixed;top:12px;right:18px;width:44px;height:44px;border-radius:50%;border:0;background:#e4f3f8;color:#06222e;font:600 26px/1 Inter,sans-serif;cursor:pointer}
+</style>
+<script>
+(()=>{const lb=document.getElementById('lb'),im=lb.querySelector('img'),cap=lb.querySelector('p');let last;
+const close=()=>{lb.hidden=true;document.body.style.overflow='';last&&last.focus();};
+document.querySelectorAll('.frame img,.tour img,.gallery img').forEach(i=>{if(i.closest('a'))return;i.classList.add('zoom');i.tabIndex=0;i.setAttribute('role','button');i.setAttribute('aria-label','Enlarge: '+(i.alt||'image'));
+const open=()=>{last=i;im.src=i.currentSrc||i.src;im.alt=i.alt;const f=i.closest('figure');const c=f&&f.querySelector('figcaption');cap.textContent=c?c.textContent:i.alt;lb.hidden=false;lb.scrollTop=0;document.body.style.overflow='hidden';lb.querySelector('button').focus();};
+i.addEventListener('click',open);i.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});});
+lb.addEventListener('click',close);addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)close();});})();
+</script>
 </body>
 </html>
