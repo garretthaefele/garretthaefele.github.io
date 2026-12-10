@@ -91,6 +91,15 @@ tr.sec td{font-size:12px;font-weight:700;color:var(--mute);text-transform:upperc
 @media(max-width:1000px){.ccards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ccharts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 @media(max-width:1000px){.ccharts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wf{position:relative;height:330px}.wf svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wf text{font:12px Inter,sans-serif;fill:var(--mute)}.wf .v{fill:var(--ink);font-weight:600}
+.vb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media(max-width:900px){.vb{grid-template-columns:minmax(0,1fr)}}
+.vb h3{font-size:15px;margin:0 0 8px;font-family:Inter,sans-serif;font-weight:600;letter-spacing:0}
+.vrow{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr) 4.5rem;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.vtr{position:relative;height:20px;border-left:0}.vtr::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--ink)}
+.vtr i{position:absolute;top:2px;bottom:2px}.vtr i.p{left:50%;background:var(--ok);border-radius:0 4px 4px 0}.vtr i.n{right:50%;background:var(--bad);border-radius:4px 0 0 4px}
+.vrow .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 </style>
 </head>
 <body><a href="../../revenue-funnel.html" style="display:block;padding:8px 16px;font:600 14px Inter,sans-serif;background:#0f1f33;color:#fff;text-decoration:none">← Back to the case study</a>
@@ -112,6 +121,19 @@ tr.sec td{font-size:12px;font-weight:700;color:var(--mute);text-transform:upperc
   <div class="funnel" id="funnel"></div>
 </section>
 
+
+<section class="panel" aria-labelledby="h-vb">
+  <h2 id="h-vb"></h2>
+  <p class="sub">Green is ahead of plan, red is behind. Left: volume at each stage. Right: the conversion rate into each stage, in points vs. plan.</p>
+  <div class="vb"><div><h3>Volume vs. plan</h3><div id="vbVol"></div></div><div><h3>Conversion rate vs. plan</h3><div id="vbConv"></div></div></div>
+</section>
+
+<section class="panel" aria-labelledby="h-wf">
+  <h2 id="h-wf"></h2>
+  <p class="sub" id="wfSub"></p>
+  <div class="wf" id="wf"></div>
+  <p class="note" style="font-size:13px;color:var(--mute);margin:8px 0 0">Method: start from plan and swap in one actual driver at a time, in funnel order (lead volume, each conversion rate, then deal size). The bars add up exactly to the gap; a different order shifts bar sizes a little, not the story.</p>
+</section>
 
 <section class="panel read" aria-labelledby="h-read">
   <h2 id="h-read">The sales finance read</h2>
@@ -383,7 +405,60 @@ function playbook() {
       <dl><dt>The question</dt><dd>${ask}</dd><dt>If behind plan</dt><dd>${behind}</dd><dt>If ahead</dt><dd>${ahead}</dd><dt>Owner</dt><dd><b>${owner}</b></dd></dl></div>`;
   }).join('');
 }
-readPanel(); capacityPanel(); playbook();
+
+// ---------- variance bars and ARR waterfall (follow the period buttons)
+const DRV = [['leads','Lead volume'],['mqls','Lead → MQL rate'],['sqls','MQL → SQL rate'],['demos','SQL → demo rate'],['proposals','Demo → proposal rate'],['wins','Proposal → win rate'],['acv','Deal size']];
+function parts(side, p) { const t = k => tot(k, p)[side]; const v = [t('leads')]; for (let j = 1; j < FUN.length; j++) v.push(t(FUN[j - 1]) ? t(FUN[j]) / t(FUN[j - 1]) : 0); v.push(t('wins') ? t('arr') / t('wins') : 0); return v; }
+function varbars() {
+  const lab = P[per][2].split(':')[0];
+  $('#h-vb').textContent = `Each stage vs. plan, ${lab.toLowerCase()}`;
+  const vol = FUN.map(k => { const t = tot(k, per); return [S[KEYS.indexOf(k)].label, vs(t.a, t.p)]; });
+  vol.push(['Average deal size', vs(tot('arr', per).a / Math.max(1, tot('wins', per).a), tot('arr', per).p / tot('wins', per).p)]);
+  vol.push(['New ARR', vs(tot('arr', per).a, tot('arr', per).p)]);
+  const SH = ['Leads', 'MQLs', 'SQLs', 'Demos', 'Proposals', 'Wins'];
+  const conv = FUN.slice(1).map((k, j) => { const a = tot(FUN[j], per), b = tot(k, per); return [`${SH[j]} → ${SH[j + 1].toLowerCase()}`, (a.a ? b.a / a.a : 0) - b.p / a.p, b.p / a.p, a.a ? b.a / a.a : 0]; });
+  const mv = Math.max(0.15, ...vol.map(x => Math.abs(x[1]))), mc = Math.max(0.05, ...conv.map(x => Math.abs(x[1])));
+  const bar = (v, m) => `<span class="vtr"><i class="${v >= 0 ? 'p' : 'n'}" style="width:${Math.min(50, Math.abs(v) / m * 50)}%"></i></span>`;
+  $('#vbVol').innerHTML = vol.map(([n, v]) => `<div class="vrow" data-t="${esc(n)}: ${sgn(v)} vs. plan"><span>${esc(n)}</span>${bar(v, mv)}<span class="n ${v >= 0 ? 'up' : 'dn'}">${sgn(v)}</span></div>`).join('');
+  $('#vbConv').innerHTML = conv.map(([n, v, p, a]) => `<div class="vrow" data-t="${esc(n)}: ${pct(a)} vs. ${pct(p)} plan"><span>${esc(n)}</span>${bar(v, mc)}<span class="n ${v >= 0 ? 'up' : 'dn'}">${(v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1)} pts</span></div>`).join('');
+  document.querySelectorAll('.vrow').forEach(r => { r.onpointermove = e => showTip(e, r.dataset.t); r.onpointerleave = hideTip; });
+}
+function waterfall() {
+  const pa = parts('a', per), pp = parts('p', per), lab = P[per][2].split(':')[0];
+  const prod = v => v.reduce((x, y) => x * y, 1);
+  let cur = pp.slice(), prev = prod(cur); const steps = [];
+  DRV.forEach(([k, n], i) => { cur[i] = pa[i]; const v = prod(cur); steps.push([n, v - prev]); prev = v; });
+  const plan = tot('arr', per).p, act = tot('arr', per).a, gap = act - plan;
+  const up = steps.filter(x => x[1] > 0).reduce((s, x) => s + x[1], 0), dn = steps.filter(x => x[1] < 0).reduce((s, x) => s + x[1], 0);
+  const worst = steps.reduce((a, b) => b[1] < a[1] ? b : a);
+  $('#h-wf').textContent = `New ARR, plan to actual: what drove the ${gap < 0 ? 'gap' : 'beat'} (${lab.toLowerCase()})`;
+  $('#wfSub').textContent = `${fmtM(Math.abs(gap))} ${gap < 0 ? 'behind' : 'ahead of'} plan. Drivers ahead of plan added ${fmtM(up)}; drivers behind took away ${fmtM(-dn)}, the biggest being ${worst[0].toLowerCase()} (${fmtM(-worst[1])}).`;
+  const el = $('#wf'), W = el.clientWidth, H = el.clientHeight; if (W < 200) return;
+  const m = { l: 56, r: 10, t: 28, b: 52 }, bars = [['Plan', plan, 'tot'], ...steps.map(s => [s[0], s[1], 'step']), ['Actual', act, 'tot']];
+  let run = 0; const geo = bars.map(([n, v, t]) => { let y0, y1; if (t === 'tot') { y0 = 0; y1 = v; run = v; } else { y0 = run; y1 = run + v; run = y1; } return { n, v, t, y0, y1 }; });
+  const rawLo = Math.min(...geo.filter(g => g.t === 'step').map(g => Math.min(g.y0, g.y1)), plan, act) * 0.93, rawHi = Math.max(...geo.map(g => Math.max(g.y0, g.y1))) * 1.03;
+  const span = rawHi - rawLo, stepT = [1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6].find(x => span / x <= 6) || 1e7;
+  const lo = Math.floor(rawLo / stepT) * stepT, hi = Math.ceil(rawHi / stepT) * stepT;
+  const Y = v => m.t + (1 - (Math.max(v, lo) - lo) / (hi - lo)) * (H - m.t - m.b), bw = (W - m.l - m.r) / bars.length;
+  let s = '';
+  for (let v = lo; v <= hi + 1; v += stepT) { s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${fmtM(v)}</text>`; }
+  geo.forEach((g, i) => {
+    const x = m.l + i * bw + bw * 0.16, w = bw * 0.68, top = Y(Math.max(g.y0, g.y1)), bot = Y(Math.min(g.y0, g.y1));
+    const col = g.t === 'tot' ? (g.n === 'Plan' ? 'var(--plan)' : 'var(--act)') : g.v >= 0 ? 'var(--ok)' : 'var(--bad)';
+    s += `<rect x="${x}" y="${top}" width="${w}" height="${Math.max(2, bot - top)}" rx="3" fill="${col}" data-t="${esc(g.n)}: ${g.t === 'tot' ? fmtM(g.v) : (g.v >= 0 ? '+' : '−') + fmtM(Math.abs(g.v))}"/>`;
+    const lbl = g.t === 'tot' ? fmtM(g.v) : (g.v >= 0 ? '+' : '−') + fmtM(Math.abs(g.v));
+    s += `<text class="v" x="${x + w / 2}" y="${top - 6}" text-anchor="middle">${lbl}</text>`;
+    if (i < geo.length - 1) { const yy = Y(g.y1); s += `<line x1="${x + w}" x2="${x + bw}" y1="${yy}" y2="${yy}" stroke="var(--mute)" stroke-dasharray="2 2"/>`; }
+    const words = g.n.split(' '); const l1 = words.slice(0, Math.ceil(words.length / 2)).join(' '), l2 = words.slice(Math.ceil(words.length / 2)).join(' ');
+    s += `<text x="${x + w / 2}" y="${H - m.b + 18}" text-anchor="middle">${esc(l1)}</text><text x="${x + w / 2}" y="${H - m.b + 33}" text-anchor="middle">${esc(l2)}</text>`;
+  });
+  el.innerHTML = `<svg role="img" aria-label="New ARR waterfall from plan to actual by funnel driver">${s}</svg>`;
+  el.querySelectorAll('rect').forEach(r => { r.onpointermove = e => showTip(e, r.dataset.t); r.onpointerleave = hideTip; });
+}
+
+readPanel(); capacityPanel(); playbook(); varbars(); waterfall();
+const _render = render; render = function () { _render(); varbars(); waterfall(); };
+addEventListener('resize', () => setTimeout(waterfall, 170));
 addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(capacityPanel, 160); });
 
 </script>
