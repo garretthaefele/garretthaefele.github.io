@@ -61,6 +61,8 @@ h2{font-size:clamp(26px,3vw,36px);margin:0 0 6px}
 .about1 p:first-child{margin-top:0}
 @media(max-width:640px){.about1{grid-template-columns:minmax(0,1fr)}.about1 .me-photo{width:120px;height:120px}}
 .deep .sub{color:#93b3c0}
+.pc .vtag{display:inline-block;margin-left:8px;font:600 11px Inter,sans-serif;color:#fff;background:var(--hot);border-radius:10px;padding:1px 8px;letter-spacing:0;text-transform:none;vertical-align:1px}
+.deep.cs{background:#0c3546;border-top:5px solid var(--hot)}
 .deep .pc{color:var(--ink)}
 .deep .pc a.btn{color:var(--ink)}.deep .pc a.btn.pri{color:#fff}
 .deep .filters button{border-color:#93b3c0;color:#e4f3f8}
@@ -71,14 +73,14 @@ h2{font-size:clamp(26px,3vw,36px);margin:0 0 6px}
 </head>
 <body>
 <header class="nav"><a class="me" href="index.html">Garrett Haefele</a>
-<nav><a href="index.html#view">My view</a><a href="index.html#projects">Case studies</a><a href="index.html#about">About</a><a href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a><a href="mailto:garretthaefele@gmail.com">Email</a></nav></header>
+<nav><a href="index.html#view">My view</a><a href="index.html#projects">Case studies</a><a href="index.html#about">About</a><a href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a></nav></header>
 
 <section class="band" style="padding-top:clamp(24px,3vw,48px)"><div class="wrap hero">
   <div>
     <p class="who">FP&amp;A and strategic finance</p>
     <h1>Moving FP&amp;A from reporting the news to driving what happens next.</h1>
     <p class="lede">I use AI to systematize the time-consuming routines (billing, reconciliations, close reporting) so finance capacity goes to the decisions that move the business. Each case study below includes a working model or dashboard you can open.</p>
-    <div class="btns"><a class="btn pri" href="#projects">See the case studies</a><a class="btn" href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a><a class="btn" href="mailto:garretthaefele@gmail.com">Email me</a></div>
+    <div class="btns"><a class="btn pri" href="#projects">See the case studies</a></div>
   </div>
   <figure><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/c2c-hero.jpg" alt="The live dashboard: the finding, AR aging, DSO trend and past due by month." loading="lazy"></div><figcaption>Contract-to-Cash: The live dashboard: the finding, AR aging, DSO trend and past due by month.</figcaption></figure>
 </div></section>
@@ -94,7 +96,7 @@ h2{font-size:clamp(26px,3vw,36px);margin:0 0 6px}
 </div></section>
 
 
-<section class="band deep" id="projects" style="border-top:1px solid #1c4a5c"><div class="wrap">
+<section class="band deep cs" id="projects"><div class="wrap">
   <h2>Case studies</h2>
   <p class="sub">Working models built on synthetic data for fictional companies, so the numbers are realistic and nothing is confidential.</p>
   <div class="filters" role="group" aria-label="Filter case studies"><button data-f="All" aria-pressed="true">All <span>6</span></button><button data-f="AI" aria-pressed="false">AI <span>2</span></button><button data-f="Business Partnering" aria-pressed="false">Business Partnering <span>4</span></button><button data-f="Corporate FP&amp;A" aria-pressed="false">Corporate FP&amp;A <span>4</span></button><button data-f="FP&amp;A Systems" aria-pressed="false">FP&amp;A Systems <span>2</span></button></div>
@@ -145,7 +147,7 @@ h2{font-size:clamp(26px,3vw,36px);margin:0 0 6px}
   <div class="btns"><a class="btn pri" href="variance-engine.html">Case study</a><a class="btn" href="demo/variance-engine/index.html">Open the YTD budget vs. actual</a></div>
 </article>
 <article class="pc" data-tags="FP&amp;A Systems|Corporate FP&amp;A|Business Partnering">
-  <p class="cat">FP&amp;A Systems</p>
+  <p class="cat">FP&amp;A Systems<span class="vtag">▶ Video</span></p>
   <h3><a href="headcount-reconciler.html">Headcount Governance</a></h3>
   <a class="shot" href="headcount-reconciler.html" aria-label="Headcount Governance case study"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="img/hg-sum.jpg" alt="Roster reconciliation: plan vs. 6+6 forecast by function, and what changed." loading="lazy"></div></a>
   <p class="tl">One Roster ID per approved seat, so finance, recruiting and hiring managers work from the same roster and finance controls every change.</p>
@@ -160,7 +162,7 @@ h2{font-size:clamp(26px,3vw,36px);margin:0 0 6px}
   <div class="about1"><img class="me-photo" src="img/headshot.png" alt="Garrett Haefele" width="160" height="160"><div>
     <p>I'm a finance leader with 15+ years in FP&amp;A and strategic finance across marketplaces, high-growth tech and Fortune 500 retail. My work is planning systems and operating rhythm: annual plans, forecasts, headcount governance, board reporting and the systems behind them.</p>
     <p>My focus now is putting the A back in FP&amp;A: streamlining the time-consuming tasks and routines so the team's capacity goes to analysis and to supporting the business.</p>
-    <div class="btns"><a class="btn pri" href="mailto:garretthaefele@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a></div>
+    <div class="btns"><a class="btn pri" href="https://www.linkedin.com/in/garrett-haefele-cma/">Message me on LinkedIn</a></div>
   </div></div>
 </div></section>
 <section class="band" id="ai" style="padding-top:0"><div class="wrap">
@@ -183,7 +185,7 @@ h2{font-size:clamp(26px,3vw,36px);margin:0 0 6px}
 }
 </script>
 <footer class="band deep" style="padding-block:28px"><div class="wrap">
-<span>Garrett Haefele · Corte Madera, CA · <a href="mailto:garretthaefele@gmail.com">garretthaefele@gmail.com</a> · <a href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a></span>
+<span>Garrett Haefele · Corte Madera, CA · <a href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a></span>
 <span class="muted">All case studies use synthetic data.</span>
 </div></footer>
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Enlarged image"><button aria-label="Close">×</button><img alt=""><p></p></div>
