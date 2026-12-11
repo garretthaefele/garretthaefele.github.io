@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · Garrett Haefele</title>
+<meta name="claude:search" content="A finance leader&#x27;s FP&amp;A case studies: contract-to-cash with an AI contract agent, marketing spend guardrails, a revenue funnel dashboard, equity burn and stock comp, budget vs. actual, and headcount governance. Each case study has a working model or dashboard on synthetic data. Also called a finance portfolio or AI for FP&amp;A examples.">
+<meta name="description" content="FP&amp;A and strategic finance leader moving FP&amp;A from reporting the news to business partner, using AI to systematize routine work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(28px,3vw,38px);margin:6px 0 14px;text-wrap:balance}
+.hero .lede{font-size:17px;max-width:32em}
+.who{font-weight:600;color:var(--mute);margin:0}
+.intro{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.intro .me-photo{width:104px;height:104px;border-radius:50%;object-fit:cover}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+@media(max-width:760px){.ways{grid-template-columns:minmax(0,1fr)}}
+.ways div{padding:18px 22px 6px 0}
+.ways .n{font:600 14px Inter,sans-serif;color:var(--hot)}
+.ways h3{font-size:22px;margin:4px 0 6px}
+.ways p{margin:0 0 10px;color:var(--mute)}
+h2{font-size:clamp(26px,3vw,36px);margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 28px;max-width:44em}
+#plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:18px}
+@media(max-width:860px){#plist{grid-template-columns:minmax(0,1fr)}}
+.pc{background:var(--panel,#fff);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column}
+.pc .cat{font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--hot);margin:0}
+.pc h3{font-size:clamp(21px,2vw,25px);margin:2px 0 12px}
+.pc h3 a{color:inherit;text-decoration:none}
+.pc .frame{max-height:250px;overflow:hidden}
+.pc .frame img{object-fit:cover;object-position:top}
+.pc .tl{margin:12px 0 4px;font-size:15px}
+.pc .stats{margin:6px 0 4px}
+.pc .stats b{font-size:22px}
+.pc .tags{margin:8px 0 4px}
+.pc .btns{margin-top:auto;padding-top:10px}
+.pc .btn{min-height:40px;font-size:14px;padding:0 14px}
+.shot{display:block}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.filters button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.filters button span{font-weight:500;color:var(--mute);margin-left:4px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.filters button[aria-pressed=true] span{color:inherit;opacity:.7}
+.pc[hidden]{display:none}
+.deep h2{color:#fff}
+.deep .big{font:400 clamp(18px,1.7vw,21px)/1.5 "Source Serif 4",Georgia,serif;color:#fff;margin:6px 0 28px}
+.shift{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:stretch}
+@media(max-width:760px){.shift{grid-template-columns:minmax(0,1fr)}.shift .arrow{transform:rotate(90deg);justify-self:center}}
+.shift .from,.shift .to{border-radius:12px;padding:18px 20px}
+.shift .from{border:1.5px solid #2c5566}
+.shift .to{border:1.5px solid #4fc08d;background:#0d2c3b}
+.shift b{display:block;font:600 clamp(20px,2.2vw,26px) "Source Serif 4",Georgia,serif;margin-bottom:6px}
+.shift .from b{color:#93b3c0}.shift .to b{color:#fff}
+.shift span{font-size:15px;color:#93b3c0}.shift .to span{color:#c9dfe7}
+.shift .arrow{display:flex;align-items:center}
+.scroll{overflow-x:auto}
+.about1{display:grid;grid-template-columns:160px minmax(0,1fr);gap:4px 32px;align-items:start}
+.about1 .me-photo{width:160px;height:160px;border-radius:50%}
+.about1 p:first-child{margin-top:0}
+@media(max-width:640px){.about1{grid-template-columns:minmax(0,1fr)}.about1 .me-photo{width:120px;height:120px}}
+.deep .sub{color:#93b3c0}
+.pc .vtag{display:inline-block;margin-left:8px;font:600 11px Inter,sans-serif;color:#fff;background:var(--hot);border-radius:10px;padding:1px 8px;letter-spacing:0;text-transform:none;vertical-align:1px}
+.deep.cs{background:#0c3546;border-top:5px solid #4fc08d}
+.deep .pc{color:var(--ink)}
+.deep .pc a.btn{color:var(--ink)}.deep .pc a.btn.pri{color:#fff}
+.deep .filters button{border-color:#93b3c0;color:#e4f3f8}
+.deep .filters button span{color:#93b3c0}
+.deep .filters button[aria-pressed=true]{background:#e4f3f8;color:#06222e;border-color:#e4f3f8}
+.about1 p{max-width:44em}
+</style>
+</head>
+<body>
+<header class="nav"><a class="me" href="index.html">Garrett Haefele</a>
+<nav><a href="index.html#projects">Case studies</a><a href="about.html">About</a><a href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a></nav></header>
+
+<section class="band" id="about" style="padding-top:clamp(24px,3vw,48px)"><div class="wrap">
+  <h2>About</h2>
+  <div class="about1"><img class="me-photo" src="img/headshot.png" alt="Garrett Haefele" width="160" height="160"><div>
+    <p>I'm a finance leader with 15+ years in FP&amp;A and strategic finance across marketplaces, high-growth tech and Fortune 500 retail. My work is planning systems and operating rhythm: annual plans, forecasts, headcount governance, board reporting and the systems behind them.</p>
+    <p>My focus now is putting the A back in FP&amp;A: streamlining the time-consuming tasks and routines so the team's capacity goes to analysis and to supporting the business.</p>
+    <p>Outside of work, we completed one of the first SB-9 lot-split developments in our town, a single-family home construction project: we split our lot into two parcels and built a new house on the second one, managing the entitlements, financing and construction ourselves.</p>
+    <div class="btns"><a class="btn pri" href="https://www.linkedin.com/in/garrett-haefele-cma/">Message me on LinkedIn</a><a class="btn" href="index.html#projects">See the case studies</a></div>
+  </div></div>
+</div></section>
+<section class="band deep" id="view"><div class="wrap">
+  <h2>My view of FP&amp;A</h2>
+  <p class="big" style="max-width:40em">Closing the month and explaining the variance is table stakes. The FP&amp;A teams that move a company work inside the business, own the drivers with the people who run it, and change the next decision. AI takes the repetitive work off the team so there's time to do that. The goal: the business sees FP&amp;A as a partner and one more tool in its belt, not a blocker.</p>
+  <div class="shift" role="img" aria-label="Reporting the news, arrow, business partner">
+    <div class="from"><b>Reporting the news</b><span>Explains last month · annual budget and variance reports · assembles spreadsheets · sits outside the business · seen as a blocker</span></div>
+    <div class="arrow" aria-hidden="true"><svg viewBox="0 0 80 24" width="80" height="24"><path d="M2 12h70M62 3l12 9-12 9" fill="none" stroke="#4fc08d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="to"><b>Business partner</b><span>Changes the next decision · rolling forecast and operating rhythm · automated, controlled pipelines · embedded with the business · the first call when a team wants to move</span></div>
+  </div>
+</div></section>
+<section class="band" id="ai"><div class="wrap">
+  <h2>How I use AI in finance</h2>
+  <p class="sub">The question I get most in interviews. The short answer is three levels, and the <a href="index.html#projects">case studies</a> are built to show each one.</p>
+  <div class="ways">
+    <div><p class="n">1 · Assistant</p><h3>Drafts and analysis</h3><p>First drafts of variance commentary, models and executive narrative, reviewed by me.</p></div>
+    <div><p class="n">2 · Automation</p><h3>Recurring close work, end to end</h3><p>Budget vs. actual reporting and headcount reconciliation that run in seconds, with tie-outs built in.</p></div>
+    <div><p class="n">3 · Agent</p><h3>Reads documents, takes action</h3><p>An agent pulls billing terms from contracts; deterministic checks and a person approve before anything is billed.</p></div>
+  </div>
+</div></section>
+<footer class="band deep" style="padding-block:28px"><div class="wrap">
+<span>Garrett Haefele · Corte Madera, CA · <a href="https://www.linkedin.com/in/garrett-haefele-cma/">LinkedIn</a></span>
+<span class="muted">All case studies use synthetic data.</span>
+</div></footer>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Enlarged image"><button aria-label="Close">×</button><img alt=""><p></p></div>
+<style>
+.zoom{cursor:zoom-in}
+#lb{position:fixed;inset:0;z-index:99;background:rgba(6,34,46,.92);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:auto;padding:56px 3vw 24px;cursor:zoom-out}
+#lb[hidden]{display:none}
+#lb img{max-width:min(1600px,100%);height:auto;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5);background:#fff}
+#lb p{color:#c9dfe7;font-size:14px;margin:12px 0 0;max-width:60em;text-align:center}
+#lb button{position:fixed;top:12px;right:18px;width:44px;height:44px;border-radius:50%;border:0;background:#e4f3f8;color:#06222e;font:600 26px/1 Inter,sans-serif;cursor:pointer}
+</style>
+<script>
+(()=>{const lb=document.getElementById('lb'),im=lb.querySelector('img'),cap=lb.querySelector('p');let last;
+const close=()=>{lb.hidden=true;document.body.style.overflow='';last&&last.focus();};
+document.querySelectorAll('.frame img,.tour img,.gallery img').forEach(i=>{if(i.closest('a'))return;i.classList.add('zoom');i.tabIndex=0;i.setAttribute('role','button');i.setAttribute('aria-label','Enlarge: '+(i.alt||'image'));
+const open=()=>{last=i;im.src=i.currentSrc||i.src;im.alt=i.alt;const f=i.closest('figure');const c=f&&f.querySelector('figcaption');cap.textContent=c?c.textContent:i.alt;lb.hidden=false;lb.scrollTop=0;document.body.style.overflow='hidden';lb.querySelector('button').focus();};
+i.addEventListener('click',open);i.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});});
+lb.addEventListener('click',close);addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)close();});})();
+</script>
+</body>
+</html>
