@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketplace Health: Constraint Monitor</title>
+<meta name="description" content="Marketplace health for a fictional two-sided gifting network: is growth blocked by supply or demand, why supply lags, and the levers to fix it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f4f1ea;--panel:#fffdf8;--ink:#1d1b16;--mute:#5f594c;--rule:#ddd6c6;--sup:#c8105a;--dem:#2f6f86;--ok:#2e7d32;--warn:#b07800;--navy:#06222e;--lt:#5ea8c8}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+.band{padding:clamp(16px,3vw,32px) max(4vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.co{font-weight:600;font-size:14px;margin:0}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.12;margin:6px 0 8px;max-width:46ch;text-wrap:balance}
+.sample{font-size:13px;color:var(--mute);margin:6px 0 0;max-width:110ch}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:clamp(14px,2vw,22px);margin-top:16px}
+.panel h2{font-size:20px;margin:0 0 2px;line-height:1.2}.sub{font-size:13.5px;color:var(--mute);margin:0 0 14px;max-width:95ch}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.card>span{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
+.card b{display:block;font:600 clamp(22px,2.2vw,28px)/1.15 "Space Grotesk",sans-serif;margin-top:4px}
+.card small{display:block;font-size:12.5px;color:var(--mute)}
+.card.hot{border:2px solid var(--sup)}.card.hot b{color:var(--sup)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{font:12px Inter,sans-serif;fill:var(--mute)}svg .v{fill:var(--ink);font-weight:600}svg .q{font:600 13px Inter,sans-serif}
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:10px}
+.strip div{border-radius:6px;padding:6px 2px;text-align:center;font-size:11.5px;line-height:1.25;color:#fff;font-weight:600}
+.strip div small{display:block;font-weight:400;opacity:.85}
+.s-SUPPLY{background:var(--sup)}.s-DEMAND{background:var(--dem)}.s-Balanced{background:#6b8f71}.s-MATCHING{background:var(--warn)}
+.key{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:0 0 8px;flex-wrap:wrap}
+.key i{display:inline-block;width:14px;height:0;border-top:3px solid;margin-right:6px;vertical-align:3px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;vertical-align:top}
+th:first-child,td:first-child,td.l,th.l{text-align:left}
+thead th{font-weight:600;color:var(--mute);font-size:12.5px;border-bottom:2px solid var(--ink)}
+.flag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:9px;background:#f3e3ea;color:var(--sup);margin:1px 2px 1px 0;white-space:nowrap}
+.flag.r{background:#e2eef3;color:var(--dem)}
+.note{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.dl{display:inline-block;margin-top:12px;padding:9px 16px;border-radius:8px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600}
+.rule{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:900px){.rule{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rule div{border-radius:8px;padding:10px 12px;font-size:13px;border:1px solid var(--rule)}
+.rule b{display:block;font-size:13.5px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:9}
+</style>
+</head>
+<body><a href="../../marketplace-health.html" style="display:block;padding:8px 16px;font:600 14px Inter,sans-serif;background:#1d1b16;color:#fff;text-decoration:none">← Back to the case study</a>
+<div class="band"><div class="wrap">
+<p class="co">Perkwell · marketplace health · Dec 2025 to Nov 2026</p>
+<h1 id="h1"></h1>
+<p class="sample">Synthetic data. Perkwell is a fictional post-purchase gifting network: partner apps (rideshare receipts, grocery delivery, booking confirmations) show a free-gift overlay at a "moment," and brands pay a cost per pick (CPP) when a customer selects their gift. Supply = partner moments. Demand = advertiser budgets.</p>
+<div class="cards" id="cards"></div>
+
+<div class="panel" id="mon">
+<h2>Constraint monitor: which side is the bottleneck?</h2>
+<p class="sub">Each month lands in one box. Fill rate shows whether moments find an advertiser; budget utilization shows whether advertiser budgets find a moment. Thresholds: fill <span id="ft"></span>, utilization <span id="ut"></span>.</p>
+<div class="two">
+<svg id="quad" viewBox="0 0 460 400" role="img" aria-label="Each month plotted by fill rate and budget utilization"></svg>
+<div>
+<div class="key"><span><i style="border-color:var(--navy)"></i>Fill rate</span><span><i style="border-color:var(--sup)"></i>Budget utilization</span><span><i style="border-color:#999;border-top-style:dashed"></i>Thresholds</span></div>
+<svg id="lines" viewBox="0 0 600 300" role="img" aria-label="Fill rate and budget utilization by month"></svg>
+<div class="strip" id="strip"></div>
+</div>
+</div>
+<div class="rule">
+<div style="border-color:var(--sup)"><b style="color:var(--sup)">Supply-constrained</b>High fill, budgets unspent. Sign and launch partners faster; price to scarcity.</div>
+<div style="border-color:var(--dem)"><b style="color:var(--dem)">Demand-constrained</b>Moments unfilled, budgets spent. Sell more advertisers and categories.</div>
+<div style="border-color:var(--warn)"><b style="color:var(--warn)">Matching issue</b>Both idle. Fix targeting, categories and the matching engine.</div>
+<div style="border-color:#6b8f71"><b style="color:#6b8f71">Balanced</b>Both sides clearing. Grow both in step.</div>
+</div>
+</div>
+
+<div class="panel" id="uns">
+<h2>What the constraint costs</h2>
+<p class="sub" id="unsSub"></p>
+<svg id="bars" viewBox="0 0 1100 260" role="img" aria-label="Unspent advertiser budget and average CPP by month"></svg>
+</div>
+
+<div class="panel" id="ramp">
+<h2>Why supply lags, and what a faster launch is worth</h2>
+<p class="sub" id="rampSub"></p>
+<div class="key"><span><i style="border-color:var(--sup);border-top-style:dashed"></i>Moments budgets need</span><span><i style="border-color:var(--navy)"></i>Supply, <span class="t0"></span>-month time to live</span><span><i style="border-color:var(--lt)"></i>Supply, <span class="t1"></span>-month time to live</span></div>
+<svg id="fc" viewBox="0 0 1100 300" role="img" aria-label="Moment supply forecast vs moments needed"></svg>
+<div class="two" style="margin-top:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+<div><h3 style="font-size:15px;margin:0 0 6px">The ramp: share of full volume after go-live</h3><svg id="rc" viewBox="0 0 460 170" role="img" aria-label="Partner ramp curve"></svg></div>
+<div><table id="fcT"></table></div>
+</div>
+</div>
+
+<div class="panel" id="sc">
+<h2>Supply scorecard (Nov 2026)</h2>
+<p class="sub">Every partner on quantity, quality, economics, durability and ramp, with flags and a suggested action.</p>
+<table id="scT"></table>
+</div>
+
+<div class="panel" id="lev">
+<h2>Levers: what to do, who owns it, what it's worth</h2>
+<p class="sub">Supply first, because that's the constraint. Annualized gross profit, one lever at a time off November; levers interact, so don't add them up as a forecast.</p>
+<table id="levT"></table>
+<a class="dl" href="Marketplace_Health_Model.xlsx">Download the model (Excel)</a>
+</div>
+</div></div>
+<div id="tip"></div>
+<script>
+const D={"months":["Dec 25","Jan 26","Feb 26","Mar 26","Apr 26","May 26","Jun 26","Jul 26","Aug 26","Sep 26","Oct 26","Nov 26"],"mom":[10114000,8596000,8809000,9253000,9564000,10037000,10540000,10555000,10487000,11245000,12485000,14369000],"fill":[0.86,0.71,0.84,0.91,0.93,0.94,0.95,0.95,0.96,0.96,0.96,0.97],"rev":[3653881,2181211.25,2771343.2,3299075.35,3574879.2,3890737.3,4233344.75,4339564.7,4408949.95,4792550.8,5452725.8,6601016.2],"cpp":[6.15780435273538,5.26727758110242,5.51609880376585,5.76415776903011,5.91429720058169,6.06222701776254,6.21064709877983,6.36470592549027,6.51676500801857,6.6598354687196,6.89918908625749,7.23617112006358],"gm":[0.509411687873798,0.511213796921321,0.510973865308346,0.510598436771079,0.510569662605662,0.510135368044509,0.509782210862935,0.510438740434035,0.510721314833706,0.509385260558949,0.50774639639866,0.505701031835068],"budget":[4600000,2250000,2900000,3550000,4250000,4750000,5250000,5600000,6000000,6500000,7200000,8400000],"util":[0.794321956521739,0.969427222222222,0.955635586206897,0.929317,0.841148047058824,0.819102589473684,0.806351380952381,0.774922267857143,0.734824991666667,0.737315507692308,0.757323027777778,0.785835261904762],"unspent":[946119,68788.75,128656.8,250924.65,675120.8,859262.7,1016655.25,1260435.3,1591050.05,1707449.2,1747274.2,1798983.8],"sig":["SUPPLY","DEMAND","Balanced","Balanced","SUPPLY","SUPPLY","SUPPLY","SUPPLY","SUPPLY","SUPPLY","SUPPLY","SUPPLY"],"fillT":0.8,"utilT":0.9,"sum":{"latest":"SUPPLY","nsup":9,"uns6":9121847.8,"uns6gp":4640900.53958133,"cpp6":0.165123537849257},"fmonths":["Dec 26","Jan 27","Feb 27","Mar 27","Apr 27","May 27","Jun 27","Jul 27","Aug 27","Sep 27","Oct 27","Nov 27"],"f_moms_b":[14710768.6818423,13825139.2989307,14897194.2959609,16431323.7219882,17379439.9748818,18574266.5471034,19841328.5371222,20931882.2337161,21876152.7956724,23528485.3182181,25408853.8685093,27986572.8782723],"f_need":[19795148.1697621,11657142.8110821,14516441.9911589,17375741.1712356,19575202.078987,21554716.8959632,23094339.5313891,24194069.9852648,25293800.4391405,26833423.0745664,29252830.0730929,33871697.9793707],"f_moms_f":[15216208.6818423,14752499.2989307,16365774.2959609,18623323.7219882,20276119.9748818,22056546.5471034,23732668.5371222,24658962.2337161,25184152.7956724,26200945.3182181,27534613.8685093,29403372.8782723],"f_budget":[9000000,5300000,6600000,7900000,8900000,9800000,10500000,11000000,11500000,12200000,13300000,15400000],"f_util_b":[0.743150218209207,1,1,0.945647357431244,0.887829402973969,0.861726305047508,0.859142497240698,0.865165813212266,0.864882003331555,0.876835029688001,0.868594724169294,0.826252433383094],"f_util_f":[0.768683747721862,1,1,1,1,1,1,1,0.995665038801428,0.976429479213639,0.941263248708234,0.868080864920919],"f_sig_b":["SUPPLY","Balanced","Balanced","Balanced","SUPPLY","SUPPLY","SUPPLY","SUPPLY","SUPPLY","SUPPLY","SUPPLY","SUPPLY"],"f_sig_f":["SUPPLY","Balanced","Balanced","Balanced","Balanced","Balanced","Balanced","Balanced","Balanced","Balanced","Balanced","SUPPLY"],"f_uns_b":15536486.5640564,"f_uns_f":5232012.15027876,"recov":10304474.4137777,"recov_gp":5210983.34356543,"ramp":[0.08,0.18,0.3,0.44,0.58,0.72,0.86,1],"ttl":[6,3],"score":[{"p":"Partner A","v":"Rideshare receipts","mom":3722000,"sel":0.0679999667621332,"cvr":0.159998044830409,"rev":1767621.6,"gm":0.5,"share":0.259029855939871,"live":42,"flags":"Concentration","act":"Diversify supply; protect this partner"},{"p":"Partner B","v":"Grocery delivery","mom":2882000,"sel":0.0720000429255171,"cvr":0.1799989069898,"rev":1479400.65,"gm":0.52,"share":0.200570672976547,"live":36,"flags":"Renewal soon \u00b7 Competitive pressure","act":"Start renewal now; model payout tiers"},{"p":"Partner C","v":"Clinic booking","mom":1801000,"sel":0.0609999026886552,"cvr":0.210003284380425,"rev":804565.75,"gm":0.55,"share":0.125339272043984,"live":32,"flags":"","act":"Grow: add trigger points"},{"p":"Partner D","v":"Movie tickets","mom":1774000,"sel":0.0749997094340938,"cvr":0.139999070185498,"rev":916311.8,"gm":0.48,"share":0.123460226877305,"live":28,"flags":"Low CVR \u00b7 Renewal soon","act":"Fix quality: tighten matching and offers"},{"p":"Partner E","v":"Car wash app","mom":961000,"sel":0.0580001501871976,"cvr":0.120001479672992,"rev":378462,"gm":0.5,"share":0.0668800890806598,"live":24,"flags":"Low CVR","act":"Fix quality: tighten matching and offers"},{"p":"Partner F","v":"Pet care booking","mom":1210000,"sel":0.0640001704012951,"cvr":0.189996938109882,"rev":555865.8,"gm":0.53,"share":0.0842090611733593,"live":8,"flags":"Still ramping","act":"Speed the ramp: add trigger points, co-market the overlay"},{"p":"Partner G","v":"Airline check-in","mom":1742000,"sel":0.0519997159326287,"cvr":0.109997040948717,"rev":610668.7,"gm":0.45,"share":0.121233210383464,"live":4,"flags":"Low CVR \u00b7 Still ramping","act":"Speed the ramp: add trigger points, co-market the overlay"},{"p":"Partner H","v":"Utility bill pay","mom":277000,"sel":0.0475306114853549,"cvr":0.129981990447107,"rev":88119.9,"gm":0.5,"share":0.0192776115248104,"live":2,"flags":"Low CVR \u00b7 Still ramping","act":"Speed the ramp: add trigger points, co-market the overlay"}],"levers":[{"n":"Launch signed partners faster","side":"Supply","own":"Partnerships + Integration Eng","how":"Integration templates, a drop-in SDK, a dedicated launch team: time to live 6 \u2192 3 months (Supply_Ramp)","gp":5210983.34356543,"watch":"Needs engineering capacity; measure time to live per partner"},{"n":"Add trigger points in live partners","side":"Supply","own":"Partnerships + Product","how":"Second moment per partner (e.g., receipt AND rating screen)","gp":4005768.8442,"watch":"Overlay fatigue: watch selection rate per moment"},{"n":"Sign more partners","side":"Supply","own":"Partnerships","how":"Grow the pipeline; prioritize large moment pools with short integrations","gp":5575570.80409214,"watch":"Signed \u2260 live: value arrives ~14 months later at current ramp"},{"n":"Raise CPP floors","side":"Price","own":"Ad Ops / Pricing","how":"Scarce supply: price to demand, starting with categories that have unspent budget","gp":1937515.11981613,"watch":"Only where brand CPA has headroom vs. target"},{"n":"Route moments to best advertisers","side":"Demand quality","own":"CRO + Product","how":"Give scarce moments to brands with the best CPA and NRR","gp":1224086.72743327,"watch":"Keep long-tail advertisers warm for when supply catches up"},{"n":"Pause new SMB sales hiring","side":"Demand","own":"CRO","how":"More demand adds unspent budget while supply-constrained; redeploy S&M dollars to partner launches","gp":720000,"watch":"Restart when the monitor flips back to balanced"}]};
+const $=s=>document.querySelector(s);
+const pct=(x,d=0)=>(x*100).toFixed(d)+'%';
+const usd=x=>'$'+(x/1e6).toFixed(1)+'M';
+const M=x=>(x/1e6).toFixed(1)+'M';
+const tip=$('#tip');document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-t]');if(t){tip.textContent=t.dataset.t;tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px';tip.style.opacity=1}else tip.style.opacity=0});
+const n=D.months.length,L=n-1,S=D.sum;
+let run=0;for(let i=L;i>=0&&D.sig[i]==='SUPPLY';i--)run++;
+$('#h1').textContent=`Supply-constrained ${run} months running: ${usd(S.uns6)} of advertiser budget went unspent in the last six months while CPP rose ${pct(S.cpp6)}.`;
+$('#ft').textContent=pct(D.fillT);$('#ut').textContent=pct(D.utilT);
+$('#cards').innerHTML=[
+ ['Signal, Nov 26',S.latest==='SUPPLY'?'Supply':'—',`${run} months in a row`,true],
+ ['Fill rate',pct(D.fill[L]),`threshold ${pct(D.fillT)}`],
+ ['Budget utilization',pct(D.util[L]),`threshold ${pct(D.utilT)}`],
+ ['Unspent budget, 6 months',usd(S.uns6),`${usd(S.uns6gp)} of gross profit`],
+ ['Avg CPP, Nov 26','$'+D.cpp[L].toFixed(2),`+${pct(S.cpp6)} in six months`]
+].map(([a,b,c,h])=>`<div class="card${h?' hot':''}"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+
+// quadrant
+(function(){const W=460,H=400,l=52,r=14,t=14,b=44,x0=.65,x1=1.0,y0=.65,y1=1.05;
+ const X=v=>l+(v-x0)/(x1-x0)*(W-l-r),Y=v=>t+(1-(v-y0)/(y1-y0))*(H-t-b);let s='';
+ const fx=X(D.fillT),uy=Y(D.utilT);
+ s+=`<rect x="${l}" y="${t}" width="${fx-l}" height="${uy-t}" fill="#2f6f86" opacity=".08"/><rect x="${fx}" y="${uy}" width="${W-r-fx}" height="${H-b-uy}" fill="#c8105a" opacity=".09"/><rect x="${l}" y="${uy}" width="${fx-l}" height="${H-b-uy}" fill="#b07800" opacity=".08"/><rect x="${fx}" y="${t}" width="${W-r-fx}" height="${uy-t}" fill="#6b8f71" opacity=".09"/>`;
+ s+=`<text class="q" x="${l+8}" y="${t+18}" style="fill:var(--dem)">Demand-constrained</text><text class="q" x="${W-r-8}" y="${H-b-10}" text-anchor="end" style="fill:var(--sup)">Supply-constrained</text><text class="q" x="${l+8}" y="${H-b-10}" style="fill:var(--warn)">Matching issue</text><text class="q" x="${W-r-8}" y="${t+18}" text-anchor="end" style="fill:#6b8f71">Balanced</text>`;
+ for(const v of [.7,.8,.9,1.0]){s+=`<text x="${X(v)}" y="${H-b+16}" text-anchor="middle">${pct(v)}</text><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${pct(v)}</text>`}
+ s+=`<line x1="${fx}" x2="${fx}" y1="${t}" y2="${H-b}" stroke="#999" stroke-dasharray="4 3"/><line x1="${l}" x2="${W-r}" y1="${uy}" y2="${uy}" stroke="#999" stroke-dasharray="4 3"/>`;
+ s+=`<text x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle">Fill rate (moments that found an advertiser) →</text><text transform="translate(12 ${(t+H-b)/2}) rotate(-90)" text-anchor="middle">Budget utilization →</text>`;
+ const pts=D.months.map((m,i)=>[X(D.fill[i]),Y(Math.min(D.util[i],1.05))]);
+ s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#999" stroke-width="1" opacity=".6"/>`;
+ D.months.forEach((m,i)=>{const [x,y]=pts[i],c=D.sig[i]==='SUPPLY'?'var(--sup)':D.sig[i]==='DEMAND'?'var(--dem)':'#6b8f71',big=i===L;
+  s+=`<circle cx="${x}" cy="${y}" r="${big?8:5.5}" fill="${c}" stroke="#fff" stroke-width="2" data-t="${m}: fill ${pct(D.fill[i])}, utilization ${pct(D.util[i])} → ${D.sig[i]}"/>`;
+  if(i===0||i===1||i===L||i===4)s+=`<text class="v" x="${x+(i===1?10:-10)}" y="${y-10}" text-anchor="${i===1?'start':'end'}">${m}</text>`});
+ $('#quad').innerHTML=s})();
+// lines
+(function(){const W=600,H=300,l=44,r=10,t=12,b=26,y0=.6,y1=1.1;const X=i=>l+i*(W-l-r)/(n-1),Y=v=>t+(1-(Math.min(v,y1)-y0)/(y1-y0))*(H-t-b);let s='';
+ for(const v of [.6,.7,.8,.9,1.0,1.1]){s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${pct(v)}</text>`}
+ s+=`<line x1="${l}" x2="${W-r}" y1="${Y(D.fillT)}" y2="${Y(D.fillT)}" stroke="var(--navy)" stroke-dasharray="5 4" opacity=".6"/><line x1="${l}" x2="${W-r}" y1="${Y(D.utilT)}" y2="${Y(D.utilT)}" stroke="var(--sup)" stroke-dasharray="5 4" opacity=".6"/>`;
+ const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('');
+ s+=`<path d="${path(D.fill)}" fill="none" stroke="var(--navy)" stroke-width="2.5"/><path d="${path(D.util)}" fill="none" stroke="var(--sup)" stroke-width="2.5"/>`;
+ D.months.forEach((m,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(D.fill[i])}" r="3.5" fill="var(--navy)" data-t="${m} fill rate ${pct(D.fill[i])}"/><circle cx="${X(i)}" cy="${Y(D.util[i])}" r="3.5" fill="var(--sup)" data-t="${m} budget utilization ${pct(D.util[i])}"/>`;if(i%2===0)s+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${m}</text>`});
+ s+=`<text class="v" x="${X(L)}" y="${Y(D.fill[L])-8}" text-anchor="end">${pct(D.fill[L])}</text><text class="v" x="${X(L)}" y="${Y(D.util[L])+16}" text-anchor="end" style="fill:var(--sup)">${pct(D.util[L])}</text>`;
+ $('#lines').innerHTML=s;
+ $('#strip').innerHTML=D.months.map((m,i)=>`<div class="s-${D.sig[i]}" data-t="${m}: ${D.sig[i]}">${m.split(' ')[0]}<small>${D.sig[i]==='Balanced'?'Bal.':D.sig[i][0]+D.sig[i].slice(1).toLowerCase()}</small></div>`).join('')})();
+// unspent bars + cpp
+(function(){const W=1100,H=260,l=56,r=56,t=24,b=28,max=2e6;const bw=(W-l-r)/n,Y=v=>t+(1-v/max)*(H-t-b);let s='';
+ for(let v=0;v<=max;v+=5e5)s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">$${(v/1e6).toFixed(1)}M</text>`;
+ const c0=5,c1=7.5,YC=v=>t+(1-(v-c0)/(c1-c0))*(H-t-b);
+ for(const v of [5,6,7])s+=`<text x="${W-r+6}" y="${YC(v)+4}">$${v.toFixed(2)}</text>`;
+ D.months.forEach((m,i)=>{const x=l+i*bw+bw*.18,w=bw*.64,v=D.unspent[i];s+=`<rect x="${x}" y="${Y(v)}" width="${w}" height="${Y(0)-Y(v)}" rx="3" fill="${D.sig[i]==='SUPPLY'?'var(--sup)':'#c9c2b2'}" data-t="${m}: ${usd(v)} unspent of ${usd(D.budget[i])} budget"/>`;if(v>1.5e6)s+=`<text class="v" x="${x+w/2}" y="${Y(v)-6}" text-anchor="middle">${usd(v)}</text>`;s+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${m}</text>`});
+ s+=`<path d="${D.cpp.map((v,i)=>(i?'L':'M')+(l+i*bw+bw/2).toFixed(1)+','+YC(v).toFixed(1)).join('')}" fill="none" stroke="var(--navy)" stroke-width="2.5"/>`;
+ D.cpp.forEach((v,i)=>s+=`<circle cx="${l+i*bw+bw/2}" cy="${YC(v)}" r="3.5" fill="var(--navy)" data-t="${D.months[i]} avg CPP $${v.toFixed(2)}"/>`);
+ s+=`<text class="v" x="${W-r}" y="${t-8}" text-anchor="end" style="fill:var(--navy)">Avg CPP (right axis)</text><text class="v" x="${l}" y="${t-8}" style="fill:var(--sup)">Unspent advertiser budget</text>`;
+ $('#bars').innerHTML=s;
+ $('#unsSub').textContent=`Brands wanted to spend ${usd(D.budget.slice(-6).reduce((a,b)=>a+b,0))} over the last six months; supply let them spend ${usd(D.rev.slice(-6).reduce((a,b)=>a+b,0))}. The gap is ${usd(S.uns6)} of revenue, about ${usd(S.uns6gp)} of gross profit. Scarcity shows up in price too: CPP climbed from $${D.cpp[L-5].toFixed(2)} to $${D.cpp[L].toFixed(2)}.`})();
+// forecast
+(function(){$('.t0').textContent=D.ttl[0];$('.t1').textContent=D.ttl[1];const m=D.fmonths.length,W=1100,H=300,l=56,r=20,t=14,b=28;
+ const all=[...D.f_need,...D.f_moms_b,...D.f_moms_f],max=Math.ceil(Math.max(...all)/5e6)*5e6;const X=i=>l+i*(W-l-r)/(m-1),Y=v=>t+(1-v/max)*(H-t-b);let s='';
+ for(let v=0;v<=max;v+=5e6)s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${v/1e6}M</text>`;
+ const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('');
+ const gap=D.f_need.map((v,i)=>Math.max(v,D.f_moms_b[i]));
+ let area='M'+X(0)+','+Y(D.f_moms_b[0]);D.f_moms_b.forEach((v,i)=>area+=' L'+X(i)+','+Y(Math.min(v,D.f_need[i])));for(let i=m-1;i>=0;i--)area+=' L'+X(i)+','+Y(D.f_need[i]);
+ s+=`<path d="${area}Z" fill="var(--sup)" opacity=".12"/>`;
+ s+=`<path d="${path(D.f_need)}" fill="none" stroke="var(--sup)" stroke-width="2.5" stroke-dasharray="7 5"/><path d="${path(D.f_moms_b)}" fill="none" stroke="var(--navy)" stroke-width="2.5"/><path d="${path(D.f_moms_f)}" fill="none" stroke="var(--lt)" stroke-width="2.5"/>`;
+ D.fmonths.forEach((mm,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(D.f_moms_b[i])}" r="9" fill="transparent" data-t="${mm}: need ${M(D.f_need[i])} moments; supply ${M(D.f_moms_b[i])} (${D.ttl[0]}-mo) vs ${M(D.f_moms_f[i])} (${D.ttl[1]}-mo)"/>`;s+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${mm}</text>`});
+ $('#fc').innerHTML=s;
+ $('#rampSub').textContent=`A signed partner takes ${D.ttl[0]} months to integrate and another 8 to reach full volume, so supply trails budget growth by more than a year. At today's ${D.ttl[0]}-month time to live, ${usd(D.f_uns_b)} of budget goes unspent over the next 12 months. Cutting it to ${D.ttl[1]} months (integration templates, an SDK, a dedicated launch team) recovers ${usd(D.recov)} of revenue, about ${usd(D.recov_gp)} of gross profit.`;
+ const R=D.ramp,rw=460,rh=170,rl=36,rb=24,rt=10,bw=(rw-rl-8)/R.length;let rs='';
+ for(const v of [0,.5,1])rs+=`<line x1="${rl}" x2="${rw-8}" y1="${rt+(1-v)*(rh-rt-rb)}" y2="${rt+(1-v)*(rh-rt-rb)}" stroke="var(--rule)"/><text x="${rl-6}" y="${rt+(1-v)*(rh-rt-rb)+4}" text-anchor="end">${pct(v)}</text>`;
+ R.forEach((v,i)=>{const x=rl+i*bw+bw*.15,w=bw*.7,y=rt+(1-v)*(rh-rt-rb);rs+=`<rect x="${x}" y="${y}" width="${w}" height="${rh-rb-y}" rx="3" fill="var(--navy)" opacity="${.35+.65*v}" data-t="Month ${i+1}: ${pct(v)} of full volume"/><text x="${x+w/2}" y="${rh-8}" text-anchor="middle">M${i+1}</text>`});
+ $('#rc').innerHTML=rs;
+ const cnt=a=>a.filter(x=>x==='SUPPLY').length;
+ $('#fcT').innerHTML=`<thead><tr><th class="l">Next 12 months</th><th>${D.ttl[0]}-month time to live</th><th>${D.ttl[1]}-month time to live</th></tr></thead><tbody>
+ <tr><td>Advertiser budget</td><td>${usd(D.f_budget.reduce((a,b)=>a+b,0))}</td><td>${usd(D.f_budget.reduce((a,b)=>a+b,0))}</td></tr>
+ <tr><td>Unspent budget</td><td><b>${usd(D.f_uns_b)}</b></td><td><b>${usd(D.f_uns_f)}</b></td></tr>
+ <tr><td>Supply-constrained months</td><td>${cnt(D.f_sig_b)} of 12</td><td>${cnt(D.f_sig_f)} of 12</td></tr>
+ <tr><td>Revenue recovered</td><td>—</td><td><b>${usd(D.recov)}</b></td></tr></tbody>`})();
+// scorecard
+$('#scT').innerHTML=`<thead><tr><th class="l">Partner</th><th>Moments</th><th>Share</th><th>Selection</th><th>CVR</th><th>Revenue</th><th>GM</th><th>Months live</th><th class="l">Flags</th><th class="l">Suggested action</th></tr></thead><tbody>`+
+ D.score.map(s=>`<tr><td><b>${s.p}</b><br><span style="color:var(--mute);font-size:12.5px">${s.v}</span></td><td>${M(s.mom)}</td><td>${pct(s.share)}</td><td>${pct(s.sel,1)}</td><td>${pct(s.cvr)}</td><td>${usd(s.rev)}</td><td>${pct(s.gm)}</td><td>${s.live}</td><td class="l">${s.flags?s.flags.split(' · ').map(f=>`<span class="flag${f.includes('ramp')?' r':''}">${f}</span>`).join(''):''}</td><td class="l">${s.act}</td></tr>`).join('')+`</tbody>`;
+$('#levT').innerHTML=`<thead><tr><th class="l">Lever</th><th class="l">Side</th><th class="l">Owner</th><th class="l">How</th><th>Annualized GP</th><th class="l">Watch-out</th></tr></thead><tbody>`+
+ D.levers.map(v=>`<tr><td class="l"><b>${v.n}</b></td><td class="l">${v.side}</td><td class="l">${v.own}</td><td class="l">${v.how}</td><td><b>${usd(v.gp)}</b></td><td class="l" style="color:var(--mute)">${v.watch}</td></tr>`).join('')+`</tbody>`;
+</script>
+</body>
+</html>

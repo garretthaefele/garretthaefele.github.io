@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTM Annual Plan: Top-Down to Bottom-Up</title>
+<meta name="description" content="Go-to-market annual plan for a fictional legal-services company: work back from the top-down target, build bottom-up by revenue stream and channel, close the gap with owned levers, and phase the committed plan by month.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#f4f1ea;--panel:#fffdf8;--ink:#1d1b16;--mute:#5f594c;--rule:#ddd6c6;--kill:#b3261e;--fix:#b07800;--scale:#2e7d32;--navy:#06222e;--hot:#c8105a;--be:#06222e}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+.band{padding:clamp(16px,3vw,32px) max(4vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.co{font-weight:600;font-size:14px;margin:0}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.12;margin:6px 0 8px;max-width:46ch;text-wrap:balance}
+.sample{font-size:13px;color:var(--mute);margin:6px 0 0;max-width:110ch}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:clamp(14px,2vw,22px);margin-top:16px}
+.panel h2{font-size:20px;margin:0 0 2px;line-height:1.2}.sub{font-size:13.5px;color:var(--mute);margin:0 0 14px;max-width:95ch}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.card>span{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
+.card b{display:block;font:600 clamp(20px,2vw,26px)/1.15 "Space Grotesk",sans-serif;margin-top:4px}
+.card small{display:block;font-size:12.5px;color:var(--mute)}
+.flow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.fs{flex:1 1 120px;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;background:#fff}
+.fs span{display:block;font-size:12px;color:var(--mute);line-height:1.3}.fs b{display:block;font:600 20px/1.2 "Space Grotesk",sans-serif;margin-top:3px}
+.fs.m{border:2px solid var(--hot)}.fs.m b{color:var(--hot)}
+.op{align-self:center;font:600 18px "Space Grotesk";color:var(--mute);padding:0 2px}
+.fs.mg{background:#fff8e6;border-color:#e8c870}
+svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{font:12px Inter,sans-serif;fill:var(--mute)}svg .v{fill:var(--ink);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;vertical-align:top}
+th:first-child,td:first-child,.l{text-align:left}
+thead th{font-weight:600;color:var(--mute);font-size:12.5px;border-bottom:2px solid var(--ink)}
+.hm td{text-align:center;font-weight:600}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-Pass,.p-Scale{background:#dff0dc;color:var(--scale)}.p-Miss,.p-Kill{background:#fde2df;color:var(--kill)}.p-Fix{background:#fff1cc;color:var(--fix)}.p-NM{background:#eee;color:#777}
+.dec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.dec div{border-radius:10px;padding:12px 14px;border:2px solid}
+.dec b{display:block;font:600 20px "Space Grotesk"}.dec span{font-size:12.5px;color:var(--mute)}
+.note{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.chk{font-size:13px}
+.dl{display:inline-block;margin-top:12px;padding:9px 16px;border-radius:8px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:9}
+.flow .fs{flex:1 1 110px}.fs.gr{background:#eef6ec;border-color:#b9d9b2}
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:900px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.st{border:1px solid var(--rule);border-radius:10px;background:#fff;padding:12px 14px;border-top:5px solid var(--c)}
+.st h3{margin:0;font-size:15px}.st b{display:block;font:600 22px/1.2 "Space Grotesk",sans-serif;margin:4px 0 2px}.st p{margin:6px 0 0;font-size:12.5px;color:var(--mute);line-height:1.4}
+.st code{font:12px/1.4 Inter;background:#f3efe6;padding:1px 4px;border-radius:4px}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin:4px 0 6px}.leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.status{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:8px;background:#fff1cc;color:var(--fix);font-weight:600;font-size:13.5px}
+</style>
+</head>
+<body><a href="../../gtm-annual-plan.html" style="display:block;padding:8px 16px;font:600 14px Inter,sans-serif;background:#1d1b16;color:#fff;text-decoration:none">← Back to the case study</a>
+<div class="band"><div class="wrap">
+<p class="co">Juniper Legal · FY2027 annual plan · go-to-market</p>
+<h1 id="h1"></h1>
+<p class="sample">Synthetic data. Juniper Legal is a fictional online legal-services company: annual memberships for documents and attorney Q&amp;A, paid attorney advice sessions, and one-off documents and packages. Bookings basis: an annual membership counts in full when sold.</p>
+<div class="cards" id="cards"></div>
+
+<div class="panel">
+<h2>Start from the top: what the target implies</h2>
+<p class="sub">Leadership sets the growth target from the long-range plan. Before anyone builds a channel plan, take out the revenue that's already spoken for. What's left is the new-member revenue the target needs, and how many new members that means.</p>
+<div class="flow" id="flow"></div>
+<p class="note" id="flowNote"></p>
+</div>
+
+<div class="panel">
+<h2>Then build from the bottom: four revenue streams, each with its own drivers</h2>
+<p class="sub">Each stream is built from its own drivers and owned by the team that moves them. The same inputs tab feeds all four, so a change to price or renewal flows straight through to the plan.</p>
+<div class="map" id="map"></div>
+</div>
+
+<div class="panel">
+<h2>New members by channel: visitors → trials → paid</h2>
+<p class="sub">Each channel owner signs up to their own traffic, conversion and first-year price. New-member revenue = visitors × visit-to-trial × trial-to-paid × first-year price.</p>
+<div class="two" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)"><table id="chT"></table><svg id="chC" viewBox="0 0 420 300" role="img" aria-label="New-member revenue by channel"></svg></div>
+</div>
+
+<div class="panel">
+<h2>The bridge: closing the gap with owned levers</h2>
+<p class="sub">The gap between top-down and bottom-up isn't a fight between finance and marketing. It's a list of levers, each with an owner, a number and a confidence. Only the risk-weighted impact goes in the committed plan; what's left is a leadership decision, made in the open.</p>
+<div class="leg"><span><i style="background:var(--navy)"></i>Plan</span><span><i style="background:var(--scale)"></i>Lever (risk-weighted)</span><span><i style="background:var(--hot)"></i>Remaining gap</span></div>
+<svg id="wf" viewBox="0 0 1100 330" role="img" aria-label="Waterfall from bottom-up plan through levers to committed plan and top-down target"></svg>
+<table id="levT" style="margin-top:10px"></table>
+<span class="status" id="status"></span>
+</div>
+
+<div class="panel">
+<h2>The output: committed plan by month</h2>
+<p class="sub">The committed plan is phased with seasonality (legal demand peaks early in the year: business formation, taxes, estate planning) and set against the phased target. Actuals go in as each month closes.</p>
+<div class="leg"><span><i style="background:var(--navy)"></i>Bottom-up plan</span><span><i style="background:var(--scale)"></i>Levers (risk-weighted)</span><span><i style="background:var(--hot);height:3px;vertical-align:3px"></i>Top-down target</span></div>
+<svg id="mo" viewBox="0 0 1100 320" role="img" aria-label="Monthly committed plan versus top-down target"></svg>
+<a class="dl" href="GTM_Annual_Plan_Model.xlsx">Download the model (Excel)</a>
+</div>
+</div></div>
+<div id="tip"></div>
+<script>
+const D={"py": 150000000, "g": 0.1, "target": 165000000, "mem": 480000, "price": 235, "rr": 0.58, "renewing": 278400, "renew": 65424000, "fyp": 225.715783168613, "newrev": 75366500, "sess_n": 52000, "sess_p": 175, "sess": 9100000, "docs": 4200000, "need": 86276000, "need_n": 382232.907193514, "bu_n": 333900, "short_n": 48332.9071935143, "traffic": 0.144752642088992, "ch": [{"n": "Paid search", "vis": 6000000, "vt": 0.04, "tp": 0.34, "p": 215, "tr": 240000, "nm": 81600, "rev": 17544000, "sh": 0.232782469664904, "o": "Growth marketing"}, {"n": "SEO / organic", "vis": 12000000, "vt": 0.03, "tp": 0.3, "p": 225, "tr": 360000, "nm": 108000, "rev": 24300000, "sh": 0.322424419337504, "o": "Content and SEO"}, {"n": "Partnerships", "vis": 1400000, "vt": 0.06, "tp": 0.4, "p": 245, "tr": 84000, "nm": 33600, "rev": 8232000, "sh": 0.109226247736063, "o": "Partnerships"}, {"n": "Affiliates", "vis": 1800000, "vt": 0.04, "tp": 0.35, "p": 215, "tr": 72000, "nm": 25200, "rev": 5418000, "sh": 0.0718887038671028, "o": "Partnerships"}, {"n": "Paid social", "vis": 3500000, "vt": 0.02, "tp": 0.25, "p": 195, "tr": 70000, "nm": 17500, "rev": 3412500, "sh": 0.0452787379007915, "o": "Growth marketing"}, {"n": "Email / CRM", "vis": 1000000, "vt": 0.05, "tp": 0.4, "p": 235, "tr": 50000, "nm": 20000, "rev": 4700000, "sh": 0.06236192472783, "o": "Lifecycle marketing"}, {"n": "Direct / brand", "vis": 2400000, "vt": 0.05, "tp": 0.4, "p": 245, "tr": 120000, "nm": 48000, "rev": 11760000, "sh": 0.156037496765804, "o": "Brand and product marketing"}], "chT": {"vis": 28100000, "vt": 0.0354448398576513, "tp": 0.335240963855422, "tr": 996000, "nm": 333900, "rev": 75366500}, "bu": 154090500, "bug": 0.0272699999999999, "gap": 10909500, "gapp": 0.0661181818181818, "lev": [{"n": "Lift trial \u2192 paid conversion (all channels)", "d": 0.015, "u": "pts", "full": 3351900, "o": "Product + lifecycle marketing", "cf": 0.6, "rw": 2011140, "how": "Trials \u00d7 extra conversion \u00d7 first-year price"}, {"n": "Grow partnership traffic", "d": 0.3, "u": "% more", "full": 2469600, "o": "Partnerships", "cf": 0.5, "rw": 1234800, "how": "Partnership new-member revenue \u00d7 growth"}, {"n": "Raise renewal rate", "d": 0.03, "u": "pts", "full": 3384000, "o": "Product + lifecycle marketing", "cf": 0.5, "rw": 1692000, "how": "Beginning members \u00d7 extra renewal \u00d7 price"}, {"n": "Membership price increase", "d": 0.05, "u": "% price", "full": 5855125, "o": "Product marketing", "cf": 0.5, "rw": 2927562.5, "how": "Membership revenue \u00d7 price change, less 1 pt of renewal lost to the increase"}, {"n": "Grow legal advice sessions", "d": 0.2, "u": "% more", "full": 1820000, "o": "Product + attorney operations", "cf": 0.5, "rw": 910000, "how": "Session revenue \u00d7 growth; needs attorney capacity to match"}, {"n": "Launch lease review package", "d": 0.0358, "u": "conv.", "full": 962733.6, "o": "Product (new launch)", "cf": 0.6, "rw": 577640.16, "how": "Eligible users \u00d7 12 \u00d7 scale-bar conversion \u00d7 price"}], "levfull": 17843358.6, "levrw": 9353142.66, "cov": 0.85733926027774, "rem": 1556357.34, "commit": 163443642.66, "cg": 0.0896242843999999, "cpt": 0.990567531272727, "status": "Mostly covered: fund one more lever or reset the target", "mo": [{"m": "Jan", "s": 0.1, "t": 16500000, "b": 15409050, "l": 935314.266, "c": 16344364.266, "gap": 155635.733999999}, {"m": "Feb", "s": 0.09, "t": 14850000, "b": 13868145, "l": 841782.8394, "c": 14709927.8394, "gap": 140072.160599999}, {"m": "Mar", "s": 0.095, "t": 15675000, "b": 14638597.5, "l": 888548.5527, "c": 15527146.0527, "gap": 147853.9473}, {"m": "Apr", "s": 0.085, "t": 14025000, "b": 13097692.5, "l": 795017.1261, "c": 13892709.6261, "gap": 132290.3739}, {"m": "May", "s": 0.08, "t": 13200000, "b": 12327240, "l": 748251.4128, "c": 13075491.4128, "gap": 124508.587200001}, {"m": "Jun", "s": 0.08, "t": 13200000, "b": 12327240, "l": 748251.4128, "c": 13075491.4128, "gap": 124508.587200001}, {"m": "Jul", "s": 0.075, "t": 12375000, "b": 11556787.5, "l": 701485.6995, "c": 12258273.1995, "gap": 116726.8005}, {"m": "Aug", "s": 0.08, "t": 13200000, "b": 12327240, "l": 748251.4128, "c": 13075491.4128, "gap": 124508.587200001}, {"m": "Sep", "s": 0.08, "t": 13200000, "b": 12327240, "l": 748251.4128, "c": 13075491.4128, "gap": 124508.587200001}, {"m": "Oct", "s": 0.08, "t": 13200000, "b": 12327240, "l": 748251.4128, "c": 13075491.4128, "gap": 124508.587200001}, {"m": "Nov", "s": 0.075, "t": 12375000, "b": 11556787.5, "l": 701485.6995, "c": 12258273.1995, "gap": 116726.8005}, {"m": "Dec", "s": 0.08, "t": 13200000, "b": 12327240, "l": 748251.4128, "c": 13075491.4128, "gap": 124508.587200001}]};const $=s=>document.querySelector(s);
+const pct=(x,d=1)=>(x*100).toFixed(d)+'%';const M=(x,d=1)=>'$'+(x/1e6).toFixed(d)+'M';const n0=x=>Math.round(x).toLocaleString();
+const tip=$('#tip');document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-t]');if(t){tip.textContent=t.dataset.t;tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px';tip.style.opacity=1}else tip.style.opacity=0});
+$('#h1').textContent=`Top-down asks for ${M(D.target)}; bottom-up builds ${M(D.bu)}. Six owned levers close ${pct(D.cov,0)} of the gap, and the last ${M(D.rem)} goes to leadership as a decision.`;
+$('#cards').innerHTML=[['Top-down target',M(D.target),`+${pct(D.g,0)} vs. prior year`],['Bottom-up plan',M(D.bu),`+${pct(D.bug,1)} vs. prior year`],['Gap to close',M(D.gap),`${pct(D.gapp,1)} of target`],
+ ['Levers, risk-weighted',M(D.levrw),`${M(D.levfull)} at full value`],['Committed plan',M(D.commit),`+${pct(D.cg,1)} · ${pct(D.cpt,0)} of target`],['Remaining gap',M(D.rem,2),'fund a lever or reset']]
+ .map(([a,b,c])=>`<div class="card"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+$('#flow').innerHTML=[['Top-down target',M(D.target),`${M(D.py,0)} × (1 + ${pct(D.g,0)})`,'mg'],['−','op'],['Renewals',M(D.renew),`${n0(D.mem)} members × ${pct(D.rr,0)} × $${D.price}`,'gr'],['−','op'],
+ ['Sessions',M(D.sess),`${n0(D.sess_n)} × $${D.sess_p}`,'gr'],['−','op'],['Documents',M(D.docs),'one-off purchases','gr'],['=','op'],['New-member revenue needed',M(D.need),'',''],['÷','op'],
+ ['First-year price',`$${D.fyp.toFixed(0)}`,'blended across channels',''],['=','op'],['New members needed',n0(D.need_n),`bottom-up builds ${n0(D.bu_n)}`,'m']]
+ .map(x=>x[1]==='op'?`<div class="op">${x[0]}</div>`:`<div class="fs ${x[3]}"><span>${x[0]}</span><b>${x[1]}</b>${x[2]?`<span>${x[2]}</span>`:''}</div>`).join('');
+$('#flowNote').innerHTML=`<b>The read:</b> the target needs ${n0(D.short_n)} more new members than the channels plan to deliver. Getting there on traffic alone would take ${pct(D.traffic,0)} more visitors in every channel at today's conversion. That isn't realistic, so the gap has to be closed with levers across conversion, retention, price and new products.`;
+const streams=[['Renewals (existing base)',D.renew,'#1F4E78',`<code>members × renewal rate × price</code><br>${n0(D.mem)} × ${pct(D.rr,0)} × $${D.price}`,'Product + lifecycle marketing'],
+ ['New members',D.newrev,'#2e7d32',`<code>visitors × visit→trial × trial→paid × first-year price</code><br>7 channels, ${n0(D.chT.vis/1e6)}M visitors`,'Growth, partnerships, content, brand'],
+ ['Legal advice sessions',D.sess,'#b07800',`<code>sessions × average price</code><br>${n0(D.sess_n)} × $${D.sess_p}`,'Product + attorney operations'],
+ ['Documents and packages',D.docs,'#7a5c8e',`<code>prior year + price changes</code><br>small and steady`,'Product marketing']];
+$('#map').innerHTML=streams.map(([n,v,c,f,o])=>`<div class="st" style="--c:${c}"><h3>${n}</h3><b>${M(v)}</b><span style="font-size:12.5px;color:var(--mute)">${pct(v/D.bu,0)} of bottom-up</span><p>${f}</p><p><b style="display:inline;font:600 12.5px Inter;color:var(--ink)">Owner:</b> ${o}</p></div>`).join('');
+$('#chT').innerHTML=`<thead><tr><th class="l">Channel</th><th>Visitors</th><th>Visit→trial</th><th>Trial→paid</th><th>New members</th><th>Revenue</th><th class="l">Owner</th></tr></thead><tbody>`+
+ D.ch.map(c=>`<tr><td class="l">${c.n}</td><td>${(c.vis/1e6).toFixed(1)}M</td><td>${pct(c.vt,0)}</td><td>${pct(c.tp,0)}</td><td>${n0(c.nm)}</td><td>${M(c.rev)}</td><td class="l" style="font-size:12.5px">${c.o}</td></tr>`).join('')+
+ `<tr style="font-weight:600"><td class="l">Total</td><td>${(D.chT.vis/1e6).toFixed(1)}M</td><td>${pct(D.chT.vt,1)}</td><td>${pct(D.chT.tp,0)}</td><td>${n0(D.chT.nm)}</td><td>${M(D.chT.rev)}</td><td></td></tr></tbody>`;
+(function(){const W=420,H=300,l=104,r=50,t=8,rows=[...D.ch].sort((a,b)=>b.rev-a.rev),bh=(H-t-24)/rows.length,max=26e6,X=v=>l+v/max*(W-l-r);let s='';
+ rows.forEach((c,i)=>{const y=t+i*bh;s+=`<text x="${l-8}" y="${y+bh/2+4}" text-anchor="end">${c.n}</text><rect x="${l}" y="${y+bh*.18}" width="${X(c.rev)-l}" height="${bh*.64}" rx="3" fill="var(--scale)" data-t="${c.n}: ${n0(c.nm)} new members, ${M(c.rev)}"/><text class="v" x="${X(c.rev)+5}" y="${y+bh/2+4}">${M(c.rev)}</text>`});
+ s+=`<text x="${l}" y="${H-4}">New-member revenue by channel</text>`;$('#chC').innerHTML=s})();
+(function(){const W=1100,H=330,l=56,r=10,t=26,b=48,lo=140e6,hi=166e6,steps=[['Bottom-up plan',D.bu,'tot',0]];let run=D.bu;
+ const short=['Conversion','Partnerships','Renewal rate','Price','Sessions','New product'];
+ D.lev.forEach((v,i)=>{steps.push([short[i],v.rw,'lev',run]);run+=v.rw});
+ steps.push(['Committed plan',D.commit,'tot',0],['Remaining gap',D.rem,'gap',D.commit],['Top-down target',D.target,'tgt',0]);
+ const bw=(W-l-r)/steps.length,Y=v=>t+(1-(v-lo)/(hi-lo))*(H-t-b);let s='';
+ for(let v=lo;v<=hi+1;v+=5e6)s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">$${v/1e6}M</text>`;
+ steps.forEach(([n,v,k,base],i)=>{const y0=k==='tot'||k==='tgt'?lo:base,y1=k==='tot'||k==='tgt'?v:base+v,x=l+i*bw+bw*.16,w=bw*.68;
+  const col=k==='lev'?'var(--scale)':k==='gap'?'var(--hot)':'var(--navy)';
+  s+=`<rect x="${x}" y="${Y(y1)}" width="${w}" height="${Math.max(2,Y(y0)-Y(y1))}" rx="3" fill="${col}" ${k==='tgt'?'fill-opacity=".35" stroke="var(--navy)" stroke-width="2"':''} data-t="${n}: ${M(v,2)}"/>`;
+  s+=`<text class="v" x="${x+w/2}" y="${Y(y1)-6}" text-anchor="middle">${k==='lev'||k==='gap'?'+':''}${M(v,1)}</text><text x="${x+w/2}" y="${H-b+18}" text-anchor="middle">${n}</text>`;
+  if(i<steps.length-1&&k!=='tgt'){const top=k==='tot'?v:base+v,xn=l+(i+1)*bw+bw*.16;s+=`<line x1="${x+w}" x2="${xn}" y1="${Y(top)}" y2="${Y(top)}" stroke="var(--mute)" stroke-dasharray="2 3"/>`}});
+ s+=`<text x="${l}" y="${H-6}" style="font-size:11.5px">Axis starts at $140M so the levers are visible.</text>`;$('#wf').innerHTML=s})();
+$('#levT').innerHTML=`<thead><tr><th class="l">Lever</th><th>Change</th><th>Full impact</th><th>Confidence</th><th>Risk-weighted</th><th class="l">Owner</th><th class="l">How it's calculated</th></tr></thead><tbody>`+
+ D.lev.map(v=>`<tr><td class="l">${v.n}</td><td>${v.u==='conv.'?pct(v.d,2)+' conv.':v.u==='pts'?'+'+(v.d*100).toFixed(1)+' pts':'+'+pct(v.d,0)}</td><td>${M(v.full,2)}</td><td>${pct(v.cf,0)}</td><td><b>${M(v.rw,2)}</b></td><td class="l" style="font-size:12.5px">${v.o}</td><td class="l" style="font-size:12.5px;color:var(--mute)">${v.how}</td></tr>`).join('')+
+ `<tr style="font-weight:600"><td class="l">Total</td><td></td><td>${M(D.levfull,2)}</td><td>${pct(D.levrw/D.levfull,0)}</td><td>${M(D.levrw,2)}</td><td></td><td></td></tr></tbody>`;
+$('#status').textContent=`Status: ${D.status} (${M(D.rem,2)} open, ${pct(D.cov,0)} covered)`;
+(function(){const W=1100,H=320,l=56,r=10,t=20,b=30,max=18e6,bw=(W-l-r)/12,Y=v=>t+(1-v/max)*(H-t-b);let s='';
+ for(let v=0;v<=max;v+=3e6)s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">$${v/1e6}M</text>`;
+ let pts=[];D.mo.forEach((m,i)=>{const x=l+i*bw+bw*.18,w=bw*.64;
+  s+=`<rect x="${x}" y="${Y(m.b)}" width="${w}" height="${Y(0)-Y(m.b)}" fill="var(--navy)" data-t="${m.m} bottom-up: ${M(m.b,2)}"/><rect x="${x}" y="${Y(m.b+m.l)}" width="${w}" height="${Y(m.b)-Y(m.b+m.l)-1.5}" rx="2" fill="var(--scale)" data-t="${m.m} levers: ${M(m.l,2)}"/>`;
+  s+=`<text class="v" x="${x+w/2}" y="${Y(Math.max(m.c,m.t))-12}" text-anchor="middle" style="font-size:11.5px">${M(m.c)}</text><text x="${x+w/2}" y="${H-b+18}" text-anchor="middle">${m.m}</text>`;pts.push([x+w/2,Y(m.t),m])});
+ s+=`<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="var(--hot)" stroke-width="2.5"/>`+pts.map(([x,y,m])=>`<circle cx="${x}" cy="${y}" r="4.5" fill="var(--hot)" stroke="#fff" stroke-width="1.5" data-t="${m.m} target ${M(m.t,2)} · plan ${M(m.c,2)} · gap ${M(m.gap,2)}"/>`).join('');
+ $('#mo').innerHTML=s})();
+</script>
+</body>
+</html>

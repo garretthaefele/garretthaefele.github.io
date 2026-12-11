@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Launch Decision</title>
+<meta name="description" content="Product launch decision for a fictional legal-services company: work back from management's hurdles to break-even conversion, set a kill floor and scale bar, size the test, and make the scale / fix / kill call at each readout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#f4f1ea;--panel:#fffdf8;--ink:#1d1b16;--mute:#5f594c;--rule:#ddd6c6;--kill:#b3261e;--fix:#b07800;--scale:#2e7d32;--navy:#06222e;--hot:#c8105a;--be:#06222e}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+.band{padding:clamp(16px,3vw,32px) max(4vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.co{font-weight:600;font-size:14px;margin:0}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.12;margin:6px 0 8px;max-width:46ch;text-wrap:balance}
+.sample{font-size:13px;color:var(--mute);margin:6px 0 0;max-width:110ch}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:clamp(14px,2vw,22px);margin-top:16px}
+.panel h2{font-size:20px;margin:0 0 2px;line-height:1.2}.sub{font-size:13.5px;color:var(--mute);margin:0 0 14px;max-width:95ch}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.card>span{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
+.card b{display:block;font:600 clamp(20px,2vw,26px)/1.15 "Space Grotesk",sans-serif;margin-top:4px}
+.card small{display:block;font-size:12.5px;color:var(--mute)}
+.flow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.fs{flex:1 1 120px;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;background:#fff}
+.fs span{display:block;font-size:12px;color:var(--mute);line-height:1.3}.fs b{display:block;font:600 20px/1.2 "Space Grotesk",sans-serif;margin-top:3px}
+.fs.m{border:2px solid var(--hot)}.fs.m b{color:var(--hot)}
+.op{align-self:center;font:600 18px "Space Grotesk";color:var(--mute);padding:0 2px}
+.fs.mg{background:#fff8e6;border-color:#e8c870}
+svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{font:12px Inter,sans-serif;fill:var(--mute)}svg .v{fill:var(--ink);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;vertical-align:top}
+th:first-child,td:first-child,.l{text-align:left}
+thead th{font-weight:600;color:var(--mute);font-size:12.5px;border-bottom:2px solid var(--ink)}
+.hm td{text-align:center;font-weight:600}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-Pass,.p-Scale{background:#dff0dc;color:var(--scale)}.p-Miss,.p-Kill{background:#fde2df;color:var(--kill)}.p-Fix{background:#fff1cc;color:var(--fix)}.p-NM{background:#eee;color:#777}
+.dec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.dec div{border-radius:10px;padding:12px 14px;border:2px solid}
+.dec b{display:block;font:600 20px "Space Grotesk"}.dec span{font-size:12.5px;color:var(--mute)}
+.note{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.chk{font-size:13px}
+.dl{display:inline-block;margin-top:12px;padding:9px 16px;border-radius:8px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:9}
+</style>
+</head>
+<body><a href="../../launch-decision.html" style="display:block;padding:8px 16px;font:600 14px Inter,sans-serif;background:#1d1b16;color:#fff;text-decoration:none">← Back to the case study</a>
+<div class="band"><div class="wrap">
+<p class="co">Juniper Legal · launch decision · <span id="nm"></span></p>
+<h1 id="h1"></h1>
+<p class="sample">Synthetic data. Juniper Legal is a fictional online legal-services company (a membership for documents and attorney Q&amp;A, plus paid one-off services). It is deciding whether to launch, and then whether to scale, a $249 attorney lease review for small landlords.</p>
+<div class="cards" id="cards"></div>
+
+<div class="panel" id="tg">
+<h2>Launch targets: work back from break-even</h2>
+<p class="sub">Management sets two hurdles before anything is built: the payback window and the minimum contribution margin. Finance works back from them to the conversion the launch has to hit, then sets a kill floor below it and a scale bar above it.</p>
+<div class="flow" id="flow"></div>
+<svg id="zone" viewBox="0 0 1100 230" role="img" aria-label="Kill, fix and scale zones with readout results and comparable offers"></svg>
+<table class="chk" id="comps" style="margin-top:6px"></table>
+</div>
+
+<div class="panel" id="hm">
+<h2>Break-even conversion by price and audience</h2>
+<p class="sub">Same investment and payback window. Each cell is the conversion needed to pay back in time: green under 2% (easy), red over 5% (hard). Too cheap and no audience is big enough; the launch price sits where the target is realistic.</p>
+<div class="two"><table class="hm" id="heat"></table><div class="note" style="margin:0" id="hmNote"></div></div>
+</div>
+
+<div class="panel" id="ue">
+<h2>One purchase, payback and margin mix</h2>
+<p class="sub" id="ueSub"></p>
+<div class="two">
+<svg id="wf" viewBox="0 0 520 280" role="img" aria-label="Per-purchase waterfall from price to contribution"></svg>
+<div><table id="mix"></table><p class="note" id="mixNote"></p></div>
+</div>
+</div>
+
+<div class="panel" id="ss">
+<h2>How much volume do we need to trust the result?</h2>
+<p class="sub" id="ssSub"></p>
+<div class="two"><svg id="ssC" viewBox="0 0 520 230" role="img" aria-label="Users needed per group by gap between scale bar and break-even"></svg>
+<div class="note" style="margin:0">The test compares buyers who saw the offer with a comparison group who didn't. Users per group = (Z<sub>α</sub> + Z<sub>β</sub>)² × [p₁(1−p₁) + p₂(1−p₂)] ÷ (p₂ − p₁)², at 95% confidence and 80% power. The wider the gap between the scale bar and break-even, the faster the answer: a bar only 10% above break-even would need over a year of traffic.</div></div>
+</div>
+
+<div class="panel" id="ch">
+<h2>Agree it up front: the launch charter</h2>
+<p class="sub">Finance weighs in before the launch is green-lit. The hurdles, targets, test design and decision rules are signed off by product, engineering, finance and leadership, so each readout checks results against the agreement instead of reopening it.</p>
+<div class="two"><table id="chT"></table><table id="roT"></table></div>
+</div>
+
+<div class="panel" id="sc">
+<h2>Launch scorecard: the call at each readout</h2>
+<p class="sub">Adoption, economics and quality in order, plus guardrails for harm elsewhere (cannibalization of the $99 Q&amp;A call, attorney capacity). Statuses and the call calculate from the actuals.</p>
+<table id="scT"></table>
+<div class="dec" id="dec"></div>
+</div>
+
+<div class="panel" id="pr">
+<h2>Where it ranks: cost of delay ÷ engineering weeks</h2>
+<p class="sub">The launch competes for the same EPD (engineering, product, design) capacity as everything else. Score = expected monthly contribution × probability, per week of delay, divided by team-weeks to build.</p>
+<table id="prT"></table>
+<a class="dl" href="Product_Launch_Decision_Model.xlsx">Download the model (Excel)</a>
+</div>
+</div></div>
+<div id="tip"></div>
+<script>
+const D={"name":"Small-Landlord Lease Review Package","price":249,"weeks":10,"build":280000,"mkt":35000,"inv":315000,"contrib":110.03,"users":9000,"need":26250,"purch":238.571298736708,"be":0.0265079220818565,"kill":0.0172301493532067,"scale":0.0357856948105062,"pb_scale":8.88888888888889,"window":12,"cm_min":0.3,"km":0.65,"sm":1.35,"wkcost":28000,"comps":[{"n":"$99 attorney Q&A call, same lease flow","x":0.055,"chk":"OK: below the cheaper offer's rate"},{"n":"Historic lease-template upsell","x":0.032,"chk":"Within range of history"},{"n":"Pre-launch \"coming soon\" click rate","x":0.08,"chk":"Clicks support the target (assume ~half convert)"},{"n":"Price check: competitor flat-fee lease reviews","x":275,"chk":"Priced in line with the market"}],"heat":{"users":[4500,6000,9000,12000],"rows":[[149,0.447684829879765,0.335763622409823,0.223842414939882,0.167881811204912],[199,0.0948047023132347,0.0711035267349261,0.0474023511566174,0.035551763367463],[249,0.0530158441637129,0.0397618831227847,0.0265079220818565,0.0198809415613924],[299,0.0367964002607288,0.0275973001955466,0.0183982001303644,0.0137986500977733],[349,0.0281762707498108,0.0211322030623581,0.0140881353749054,0.0105661015311791]]},"ue":[["Price",249],["Attorney review (hours \u00d7 contract rate)",112.5],["Payment processing (% of price)",7.47],["AI redlining (sessions \u00d7 cost)",9],["Scheduling, support, ops",10]],"vc":138.97,"cm":0.441887550200803,"pb":8.88888888888889,"rank":2,"mix":{"mem":[120000000,0.82,98400000],"new":[962348.904844133,0.441887550200803,425250],"comb":[120962348.904844,0.81699182344534,98825250],"dm":-0.00300817655466024,"dgp":425250},"n":5494,"months":1.22088888888889,"earliest":"Day 60","ss":[[1.1,60378,13.4173333333333],[1.2,15789,3.50866666666667],[1.35,5494,1.22088888888889],[1.5,2856,0.634666666666667],[2,849,0.188666666666667]],"score":[{"t":"Adoption","m":"Conversion of eligible users","test":">=","thr":0.0357856948105062,"d":[0.031,0.034,0.037],"st":"Pass"},{"t":"Adoption","m":"Kill floor (for reference)","test":">=","thr":0.0172301493532067,"d":[0.031,0.034,0.037],"st":"Pass: above kill floor"},{"t":"Economics","m":"Contribution margin","test":">=","thr":0.3,"d":[0.41,0.42,0.43],"st":"Pass"},{"t":"Economics","m":"Payback (months) at actual conversion","test":"<=","thr":12,"d":[11.0591856015723,9.84329474761792,8.83483651766084],"st":"Pass"},{"t":"Quality","m":"Refund rate","test":"<=","thr":0.04,"d":[0.048,0.039,0.036],"st":"Pass"},{"t":"Quality","m":"Customer rating (1\u20135)","test":">=","thr":4.5,"d":[4.3,4.5,4.6],"st":"Pass"},{"t":"Quality","m":"90-day retention: buyers minus comparison group","test":">=","thr":0,"d":[null,null,0.015],"st":"Pass"},{"t":"Guardrail","m":"Drop in $99 Q&A conversion (points)","test":"<=","thr":0.01,"d":[0.003,0.005,0.007],"st":"Pass"},{"t":"Guardrail","m":"Attorney utilization in launch markets","test":"<=","thr":0.85,"d":[0.72,0.79,0.83],"st":"Pass"}],"roll":[{"a":"Adoption","d":["Fix","Fix","Pass"]},{"a":"Economics","d":["Pass","Pass","Pass"]},{"a":"Quality","d":["Miss","Pass","Pass"]},{"a":"Guardrails","d":["Pass","Pass","Pass"]}],"dec":["Fix quality","Fix adoption","Scale"],"charter":[["Payback window","Investment pays back within 12 months","Leadership (CFO)","Inputs","Sets the break-even conversion"],["Minimum contribution margin","At least 30% per purchase","Leadership (CFO)","Inputs","New lines must carry their own costs"],["Adoption target","Scale bar 3.6%; kill floor 1.7%","Finance + Product","Launch_Targets","Worked back from the hurdles, not picked"],["Test design","50/50 test vs. comparison group; 5,494 users per group","Product analytics","Sample_Size","Big enough to trust the answer"],["Quality bars","Refund rate \u2264 4%; rating \u2265 4.5; 90-day retention no worse than comparison","Product + Ops","Launch_Scorecard","Growth that hurts customers isn't growth"],["Guardrails","$99 Q&A conversion drops \u2264 1.0 pt (cannibalization); attorney utilization \u2264 85%","Finance + Ops","Launch_Scorecard","Protects the core business and capacity"],["Fix-cycle limit","Two fix cycles without reaching scale \u2192 kill","Leadership","Launch_Scorecard","Stops zombie launches"]],"readouts":[["Day 30","Early adoption vs. kill floor; refunds and ratings; any guardrail breach","Product, Eng, Finance, Ops","Continue / fix quality / pause","Product lead + Finance"],["Day 60","Adoption vs. scale bar; contribution margin; payback at actual conversion","Product, Eng, Finance, Ops","Continue / fix (cycle 1)","Product lead + Finance"],["Day 90","Full scorecard, test read at the planned sample size","Leadership + launch team","Scale / fix (cycle 2) / kill","Leadership (GM + CFO)"],["Monthly after","Scorecard and guardrails at scale","Monthly business review","Keep scaling / fix / sunset","GM + CFO"]],"prio":[{"n":"Small-Landlord Lease Review Package","cod":29099.3071593534,"wk":10,"score":2.90993071593533,"rank":2,"note":"At national rollout; team-weeks link to Launch_Targets"},{"n":"Court e-filing integration","cod":20323.3256351039,"wk":7,"score":2.90333223358628,"rank":3,"note":"Partner API already available"},{"n":"Attorney Q&A length / pricing test","cod":6351.03926096998,"wk":2,"score":3.17551963048499,"rank":1,"note":"Small, fast, informative"},{"n":"Estate plan guided flow (full)","cod":25866.0508083141,"wk":14,"score":1.84757505773672,"rank":5,"note":"Big value, long build"},{"n":"Estate plan MVP (first version)","cod":10346.4203233256,"wk":5,"score":2.06928406466513,"rank":4,"note":"~40% of the value in about a third of the time"}]};const $=s=>document.querySelector(s);
+const pct=(x,d=1)=>(x*100).toFixed(d)+'%';const usd=x=>'$'+Math.round(x).toLocaleString();const K=x=>'$'+(x/1e3).toFixed(0)+'K';
+const tip=$('#tip');document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-t]');if(t){tip.textContent=t.dataset.t;tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px';tip.style.opacity=1}else tip.style.opacity=0});
+const conv=D.score[0].d, last=conv[2];
+$('#nm').textContent=D.name;
+$('#h1').textContent=`Targets agreed before launch: Day 90 conversion of ${pct(last)} clears the ${pct(D.scale)} scale bar, so the lease review scales.`;
+$('#cards').innerHTML=[['Break-even conversion',pct(D.be,2),`pays back in ${D.window} months`],['Kill floor',pct(D.kill,2),`break-even × ${D.km}`],['Scale bar',pct(D.scale,2),`break-even × ${D.sm}`],
+ ['Contribution margin',pct(D.cm,0),`hurdle ${pct(D.cm_min,0)}`],['Payback at scale bar',D.pb.toFixed(1)+' mo',`window ${D.window} months`],['Users per group',D.n.toLocaleString(),`readable by ${D.earliest}`]]
+ .map(([a,b,c])=>`<div class="card"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+$('#flow').innerHTML=[['Investment (EPD build + launch)',K(D.inv),`${D.weeks} team-weeks × ${K(D.wkcost)} + ${K(D.mkt)}`,'' ],['÷','op'],['Payback window',D.window+' months','set by management','mg'],['=','op'],
+ ['Contribution needed / month',usd(D.need),'',''],['÷','op'],['Contribution per purchase',usd(D.contrib),`${pct(D.cm,0)} margin`,''],['=','op'],['Purchases needed / month',Math.round(D.purch),'',''],['÷','op'],
+ ['Eligible users / month',D.users.toLocaleString(),'see the offer',''],['=','op'],['Break-even conversion',pct(D.be,2),'','m']]
+ .map(x=>x[1]==='op'?`<div class="op">${x[0]}</div>`:`<div class="fs ${x[3]}"><span>${x[0]}</span><b>${x[1]}</b>${x[2]?`<span>${x[2]}</span>`:''}</div>`).join('');
+// zone bar
+(function(){const W=1100,H=230,l=20,r=20,max=0.06,X=v=>l+v/max*(W-l-r),y=70,h=40;let s='';
+ s+=`<rect x="${X(0)}" y="${y}" width="${X(D.kill)-X(0)}" height="${h}" fill="#fde2df"/><rect x="${X(D.kill)}" y="${y}" width="${X(D.scale)-X(D.kill)}" height="${h}" fill="#fff1cc"/><rect x="${X(D.scale)}" y="${y}" width="${X(max)-X(D.scale)}" height="${h}" fill="#dff0dc"/>`;
+ s+=`<text class="v" x="${(X(0)+X(D.kill))/2}" y="${y+25}" text-anchor="middle" style="fill:var(--kill)">KILL</text><text class="v" x="${X(D.kill)+40}" y="${y+25}" text-anchor="middle" style="fill:var(--fix)">FIX</text><text class="v" x="${(X(D.scale)+X(max))/2}" y="${y+25}" text-anchor="middle" style="fill:var(--scale)">SCALE</text>`;
+ for(const [v,lab,c] of [[D.kill,'Kill floor','var(--kill)'],[D.be,'Break-even','var(--navy)'],[D.scale,'Scale bar','var(--scale)']])s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${y-6}" y2="${y+h+6}" stroke="${c}" stroke-width="2.5"/><text class="v" x="${X(v)}" y="${y+h+22}" text-anchor="middle" style="fill:${c}">${lab} ${pct(v,2)}</text>`;
+ for(let v=0;v<=max+1e-9;v+=0.01)s+=`<text x="${X(v)}" y="${H-4}" text-anchor="middle">${pct(v,0)}</text>`;
+ ['Day 30','Day 60','Day 90'].forEach((lab,i)=>{const x=X(conv[i]);s+=`<path d="M${x},${y-4} l-7,-12 h14 z" fill="var(--hot)" data-t="${lab}: ${pct(conv[i],1)} → ${D.dec[i]}"/><text class="v" x="${x}" y="${y-20-(i%2)*14}" text-anchor="middle" style="fill:var(--hot)">${lab} ${pct(conv[i],1)}</text>`});
+ const cm=[[D.comps[0].x,'$99 Q&A call'],[D.comps[1].x,'Template upsell'],[D.comps[2].x/2,'½ of "coming soon" clicks']];
+ cm.forEach(([v,lab],i)=>{const x=X(v);s+=`<circle cx="${x}" cy="${y+h/2}" r="5" fill="#fff" stroke="var(--navy)" stroke-width="2" data-t="Comparable: ${lab} ${pct(v,1)}"/><line x1="${x}" x2="${x}" y1="${y+h/2+6}" y2="${y+h+34+i*15}" stroke="var(--navy)" stroke-width="1" opacity=".4"/><text x="${x+6}" y="${y+h+38+i*15}" style="font-size:11.5px">${lab} ${pct(v,1)}</text>`});
+ $('#zone').innerHTML=s})();
+$('#comps').innerHTML=`<thead><tr><th class="l">Sanity check against similar offers</th><th>Today</th><th class="l">Read</th></tr></thead><tbody>`+D.comps.map(c=>`<tr><td class="l">${c.n}</td><td>${c.x>1?usd(c.x):pct(c.x,1)}</td><td class="l">${c.chk}</td></tr>`).join('')+`</tbody>`;
+// heatmap
+(function(){const H=D.heat;let s=`<thead><tr><th class="l">Price \\ eligible users / mo</th>${H.users.map(u=>`<th>${u.toLocaleString()}</th>`).join('')}</tr></thead><tbody>`;
+ H.rows.forEach(r=>{s+=`<tr><td class="l"><b>$${r[0]}</b></td>`+r.slice(1).map((v,j)=>{const bg=v<0.02?'#dff0dc':v>0.05?'#fde2df':'#fff8e6',me=r[0]==D.price&&H.users[j]==D.users;return `<td style="background:${bg};${me?'outline:2.5px solid var(--hot);outline-offset:-3px':''}" data-t="$${r[0]} at ${H.users[j].toLocaleString()} users: need ${pct(v,2)}">${v>0.2?'n/a':pct(v,1)}</td>`}).join('')+`</tr>`});
+ $('#heat').innerHTML=s+`</tbody>`;
+ $('#hmNote').innerHTML=`<b>Launch case, outlined:</b> $${D.price} to ${D.users.toLocaleString()} eligible users needs ${pct(D.be,2)}. At $149 the attorney cost eats the margin and no audience gets there ("n/a"). Raising price to $299 drops the bar to ${pct(H.rows[3][3],1)}, but the competitor check says $249 is already in line with the market, so price is a fix lever, not the base case.`})();
+// waterfall
+(function(){const W=520,H=280,l=40,r=10,t=24,b=56,max=D.price;const steps=[['Price',D.price,'tot'],...D.ue.slice(1).map(([n,v],i)=>[['Attorney','Payments','AI','Support'][i],-v,'c']),['Contribution',D.contrib,'res']];
+ const bw=(W-l-r)/steps.length,Y=v=>t+(1-v/max)*(H-t-b);let s='',run=0;
+ for(const v of [0,100,200])s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">$${v}</text>`;
+ steps.forEach(([n,v,k],i)=>{let y0,y1;if(k==='tot'){y0=0;y1=v;run=v}else if(k==='c'){y0=run+v;y1=run;run+=v}else{y0=0;y1=v}
+  const x=l+i*bw+bw*.15,w=bw*.7,col=k==='tot'?'var(--navy)':k==='c'?'#c9a49b':'var(--scale)';
+  s+=`<rect x="${x}" y="${Y(y1)}" width="${w}" height="${Y(y0)-Y(y1)}" rx="3" fill="${col}" data-t="${n}: $${Math.abs(v).toFixed(2)}"/><text class="v" x="${x+w/2}" y="${Y(y1)-5}" text-anchor="middle">${k==='c'?'−':''}$${Math.abs(v).toFixed(0)}</text>`;
+  const words=n.split(' ');s+=`<text x="${x+w/2}" y="${H-b+16}" text-anchor="middle" style="font-size:11px">${words.slice(0,2).join(' ')}</text><text x="${x+w/2}" y="${H-b+30}" text-anchor="middle" style="font-size:11px">${words.slice(2).join(' ')}</text>`});
+ s+=`<line x1="${l}" x2="${W-r}" y1="${Y(D.price*D.cm_min)}" y2="${Y(D.price*D.cm_min)}" stroke="var(--hot)" stroke-dasharray="5 4"/><text x="${l+bw*2.1}" y="${Y(D.price*D.cm_min)+16}" style="fill:var(--hot)">${pct(D.cm_min,0)} hurdle = $${(D.price*D.cm_min).toFixed(0)}</text>`;
+ $('#wf').innerHTML=s;
+ $('#ueSub').textContent=`Each $${D.price} purchase leaves ${usd(D.contrib)} after attorney time, payments, AI and support: a ${pct(D.cm,0)} contribution margin against the ${pct(D.cm_min,0)} hurdle. At the scale bar the ${K(D.inv)} investment pays back in ${D.pb.toFixed(1)} months, inside the ${D.window}-month window.`;
+ const M=D.mix,f=x=>'$'+(x/1e6).toFixed(1)+'M';
+ $('#mix').innerHTML=`<thead><tr><th class="l">Annual</th><th>Revenue</th><th>Gross margin</th><th>Gross profit</th></tr></thead><tbody><tr><td class="l">Membership</td><td>${f(M.mem[0])}</td><td>${pct(M.mem[1],1)}</td><td>${f(M.mem[2])}</td></tr><tr><td class="l">Lease review at scale bar</td><td>${f(M.new[0])}</td><td>${pct(M.new[1],1)}</td><td>${f(M.new[2])}</td></tr><tr style="font-weight:700"><td class="l">Combined</td><td>${f(M.comb[0])}</td><td>${pct(M.comb[1],2)}</td><td>${f(M.comb[2])}</td></tr></tbody>`;
+ $('#mixNote').innerHTML=`Margin mix: blended margin dips ${Math.abs(M.dm*100).toFixed(2)} pts while gross profit rises <b>+$${Math.round(M.dgp/1e3)}K</b> a year. Lead the board story with dollars, and say why the mix moved.`})();
+// sample size
+(function(){const W=520,H=230,l=60,r=10,t=14,b=34,mx=Math.max(...D.ss.map(x=>x[2]));const bw=(W-l-r)/D.ss.length,Y=v=>t+(1-Math.min(v,mx)/mx)*(H-t-b);let s='';
+ for(const v of [0,4,8,12])s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${v} mo</text>`;
+ D.ss.forEach(([g,n,m],i)=>{const x=l+i*bw+bw*.2,w=bw*.6,me=Math.abs(g-D.sm)<1e-6;s+=`<rect x="${x}" y="${Y(m)}" width="${w}" height="${Y(0)-Y(m)}" rx="3" fill="${me?'var(--hot)':'#9fb5bd'}" data-t="Scale bar ${g}× break-even: ${n.toLocaleString()} users per group, ${m.toFixed(1)} months"/><text class="v" x="${x+w/2}" y="${Y(m)-5}" text-anchor="middle">${m.toFixed(1)} mo</text><text x="${x+w/2}" y="${H-16}" text-anchor="middle">${g}×</text><text x="${x+w/2}" y="${H-2}" text-anchor="middle" style="font-size:11px">${n.toLocaleString()}</text>`});
+ $('#ssC').innerHTML=s;
+ $('#ssSub').textContent=`To tell a ${pct(D.scale,2)} scale bar from ${pct(D.be,2)} break-even, each group needs ${D.n.toLocaleString()} users: ${D.months.toFixed(1)} months of traffic at ${D.users.toLocaleString()} eligible users a month. So Day 30 is an early read; Day 60 is the first result we can trust.`})();
+$('#chT').innerHTML=`<thead><tr><th class="l">What we agree</th><th class="l">Agreement</th><th class="l">Owner</th></tr></thead><tbody>`+D.charter.map(r=>`<tr><td class="l"><b>${r[0]}</b></td><td class="l">${r[1]}</td><td class="l">${r[2]}</td></tr>`).join('')+`</tbody>`;
+$('#roT').innerHTML=`<thead><tr><th class="l">Readout</th><th class="l">What we look at</th><th class="l">Decision · decided by</th></tr></thead><tbody>`+D.readouts.map(r=>`<tr><td class="l"><b>${r[0]}</b><br><span style="font-size:12px;color:var(--mute)">${r[2]}</span></td><td class="l">${r[1]}</td><td class="l">${r[3]}<br><span style="font-size:12px;color:var(--mute)">${r[4]}</span></td></tr>`).join('')+`</tbody>`;
+// scorecard
+(function(){const fmt=(m,v)=>v===null||v===''||v===undefined?'—':m.includes('rating')?(+v).toFixed(1):m.includes('Payback')?(+v).toFixed(1)+' mo':m.includes('retention')?((v>=0?'+':'')+pct(v,1)):pct(v,m.includes('onversion')||m.includes('Kill')?2:1);
+ const st=(s,v)=>{if(v===null||v===undefined||v==='')return 'NM';const ok=s.test==='>='?v>=s.thr:v<=s.thr;return ok?'Pass':'Miss'};
+ const rows=D.score.filter(s=>!s.m.startsWith('Kill'));
+ let h=`<thead><tr><th class="l">Area</th><th class="l">Metric</th><th>Target</th><th>Day 30</th><th>Day 60</th><th>Day 90</th></tr></thead><tbody>`;
+ rows.forEach(s=>{h+=`<tr><td class="l"><b>${s.t}</b></td><td class="l">${s.m}</td><td>${s.test} ${fmt(s.m,s.thr)}</td>`+s.d.map(v=>{const x=st(s,v);return `<td>${fmt(s.m,v)} <span class="pill p-${x}">${x==='NM'?'—':x}</span></td>`}).join('')+`</tr>`});
+ h+=`<tr style="border-top:2px solid var(--ink)"><td class="l" colspan="3"><b>Adoption vs. kill floor and scale bar</b></td>`+D.roll[0].d.map(x=>`<td><span class="pill p-${x}">${x}</span></td>`).join('')+`</tr>`;
+ $('#scT').innerHTML=h+`</tbody>`;
+ const why=['Conversion is in the fix zone and refunds are above 4%: fix the review turnaround before pushing volume.','Quality fixed; conversion still below the scale bar: test placement in the lease flow.','Clears the scale bar with economics, quality and guardrails all passing.'];
+ $('#dec').innerHTML=['Day 30','Day 60','Day 90'].map((d,i)=>{const c=D.dec[i].startsWith('Scale')?'scale':D.dec[i].startsWith('Kill')?'kill':'fix';return `<div style="border-color:var(--${c})"><span>${d} readout</span><b style="color:var(--${c})">${D.dec[i]}</b><span>${why[i]}</span></div>`}).join('')})();
+$('#prT').innerHTML=`<thead><tr><th>Rank</th><th class="l">Feature</th><th>Cost of delay / week</th><th>Team-weeks</th><th>Score</th><th class="l">Note</th></tr></thead><tbody>`+[...D.prio].sort((a,b)=>a.rank-b.rank).map(p=>`<tr${p.n===D.name?' style="background:#fdeef3"':''}><td><b>#${p.rank}</b></td><td class="l"><b>${p.n}</b></td><td>${usd(p.cod)}</td><td>${p.wk}</td><td>${(+p.score).toFixed(2)}</td><td class="l" style="color:var(--mute)">${p.note}</td></tr>`).join('')+`</tbody>`;
+</script>
+</body>
+</html>
